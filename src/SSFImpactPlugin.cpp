@@ -12,7 +12,12 @@
 //  - Flipper buttons (VPX input actions), for tables whose DOF config has no flipper triggers.
 //
 // Sound is rendered on its own WASAPI shared mode stream, so it is mixed by Windows with the
-// table sound and goes through the same Equalizer APO chain (Peace, ThumpSSF, PinVolSSF...).
+// table sound and goes through the same Equalizer APO chain (Peace, PinVolSSF.txt, bass shaker...).
+//
+// Volume: replaces the PinVolSSF app. At each table start the Windows volume is set to
+// global x table level and the backglass / rear / front exciter gains are written to the
+// Equalizer APO file PinVolSSF.txt, from per-table levels in volumes.ini (imported once from
+// PinVolSSF). At table end the "System" (front end) levels are restored.
 //
 // Settings:
 //  - Feel settings (levels, front/rear balance, shaker and thump feel) are VPX plugin settings:
@@ -34,6 +39,7 @@
 #include <Windows.h>
 #include <mmdeviceapi.h>
 #include <audioclient.h>
+#include <endpointvolume.h>
 #include <functiondiscoverykeys_devpkey.h>
 #include <ksmedia.h>
 #include <avrt.h>
@@ -103,6 +109,21 @@ MSGPI_FLOAT_VAL_SETTING(lowCutProp, "LowCut", "Thump low cut (Hz)", "Removes the
 MSGPI_BOOL_VAL_SETTING(flipperButtonsProp, "FlipperButtons", "Flipper button thumps", "Thump on flipper button presses for tables without flipper triggers in the DOF config", true, true);
 MSGPI_BOOL_VAL_SETTING(logEventsProp, "LogEvents", "Log events", "Write every effect fired to vpinball.log (troubleshooting)", true, false);
 
+// Volume (replaces PinVolSSF). Saved per table in the plugin's own volume file, not by VPX.
+static float GetTableVolume(); static void SetTableVolume(float v);
+static float GetGlobalVolume(); static void SetGlobalVolume(float v);
+static float GetBackglassGain(); static void SetBackglassGain(float v);
+static float GetRearGain(); static void SetRearGain(float v);
+static float GetFrontGain(); static void SetFrontGain(float v);
+static int GetNightMode(); static void SetNightMode(int v);
+MSGPI_FLOAT_SETTING(tableVolProp, "TableVolume", "Table volume", "Volume of this table (saved per table). The cabinet volume buttons change it too", true, 0.f, 100.f, 1.f, 54.f, GetTableVolume, SetTableVolume);
+MSGPI_FLOAT_SETTING(globalVolProp, "GlobalVolume", "Global volume", "Overall volume for every table and the front end", true, 0.f, 100.f, 1.f, 49.f, GetGlobalVolume, SetGlobalVolume);
+MSGPI_FLOAT_SETTING(bgGainProp, "BackglassGain", "Backglass gain (dB)", "Backglass speakers, saved per table (Equalizer APO preamp)", true, -10.f, 10.f, 1.f, 0.f, GetBackglassGain, SetBackglassGain);
+MSGPI_FLOAT_SETTING(rearGainProp, "RearGain", "Rear exciters gain (dB)", "Rear exciters, saved per table (Equalizer APO preamp)", true, -10.f, 10.f, 1.f, -4.f, GetRearGain, SetRearGain);
+MSGPI_FLOAT_SETTING(frontGainProp, "FrontGain", "Front exciters gain (dB)", "Front exciters, saved per table (Equalizer APO preamp)", true, -10.f, 10.f, 1.f, -4.f, GetFrontGain, SetFrontGain);
+MSGPI_BOOL_SETTING(nightModeProp, "NightMode", "Night mode", "Uses the night volume and turns the exciters off, for every table until turned off", true, false, GetNightMode, SetNightMode);
+static MsgSettingDef* const volumeProps[] = { &tableVolProp, &globalVolProp, &bgGainProp, &rearGainProp, &frontGainProp, &nightModeProp };
+
 static MsgSettingDef* const allProps[] = { &masterProp, &flipperProp, &slingProp, &bumperProp, &knockerProp, &shakerProp, &gearProp,
    &balanceProp, &subProp, &shakerFreqProp, &shakerPulseProp, &shakerLengthProp, &thumpLengthProp, &lowCutProp, &flipperButtonsProp, &logEventsProp };
 
@@ -161,6 +182,12 @@ struct Settings
    int minIntervalMs = 40;                               // minimum delay between two impacts of the same port
    std::string dofConfig;                                // DOF config tool ini to read triggers from
    std::map<int, Port> columns;                          // DOF config column -> port
+   // Volume (replaces PinVolSSF)
+   bool manageVolume = true;                             // set the Windows volume and the exciter gains per table
+   std::string volumeFile;                               // per-table levels, empty = volumes.ini next to the dll
+   std::string pinVolFolder = "E:\\pinvolssf";           // PinVolSSF folder, imported once when the volume file does not exist yet
+   std::string apoFile;                                  // Equalizer APO include file, empty = PinVolSSF.txt in the APO config folder
+   std::vector<std::string> backglassChannels { "L", "R" };
 };
 
 static Settings settings;
@@ -248,6 +275,11 @@ static void LoadSettings()
       else if (key == "rearchannels") s.rearChannels = ParseChannelList(val);
       else if (key == "minintervalms") { try { s.minIntervalMs = std::stoi(val); } catch (...) { } }
       else if (key == "dofconfig") s.dofConfig = val;
+      else if (key == "managevolume") s.manageVolume = !(val == "0" || Lower(val) == "false" || Lower(val) == "no");
+      else if (key == "volumefile") s.volumeFile = val;
+      else if (key == "pinvolfolder") s.pinVolFolder = val;
+      else if (key == "apofile") s.apoFile = val;
+      else if (key == "backglasschannels") s.backglassChannels = ParseChannelList(val);
    }
    settings = s;
    LOGI("Settings loaded from "s + iniPath.string());
@@ -265,6 +297,347 @@ static float PortLevel(Port p)
    case Port::Gear: return gearProp_Get();
    default: return 0.f;
    }
+}
+
+///////////////////////////////////////////////////////////////////////////////
+// Volume (replaces PinVolSSF)
+//
+// Same model as PinVolSSF: the Windows output volume is global level x table level, and the
+// backglass / rear / front exciter gains are Equalizer APO preamps written to PinVolSSF.txt
+// (already included by the APO config.txt). Levels are kept per table in the volume file,
+// keyed like PinVolSSF ("VP.<table file name>", "System" for everything outside VPX), and the
+// PinVolSSF levels are imported the first time. The cabinet volume buttons keep changing the
+// Windows volume; the table level is read back from it, so they adjust the table level.
+
+struct VolLevels
+{
+   int table = 54, table2 = 54;  // table2: PinVolSSF secondary device level, kept for the file only
+   int bg = 0, rear = -4, front = -4;
+};
+
+struct VolStore
+{
+   int global = 49, night = 35, def = 54;
+   bool nightMode = false;
+   std::vector<std::pair<std::string, VolLevels>> rows; // file order
+   VolLevels* Find(const std::string& key)
+   {
+      const std::string k = Lower(key);
+      for (auto& [name, lv] : rows)
+         if (Lower(name) == k)
+            return &lv;
+      return nullptr;
+   }
+};
+
+static VolStore vol;
+static std::filesystem::path volPath;
+static std::string volKey;                    // current row
+static bool volActive = false;                // a table is running and its levels are applied
+static IAudioEndpointVolume* endpointVol = nullptr;
+static bool volComInit = false;
+static constexpr int NIGHT_EXCITER_DB = -60;  // exciters off in night mode
+
+static int ParseIntOr(const std::string& s, int def)
+{
+   try { return std::stoi(Trim(s)); } catch (...) { return def; }
+}
+
+// One level row: "<name>\t<table>\t<table2>\t<bg>\t<rear>\t<front>"; the name may hold spaces
+static bool ParseVolRow(const std::string& line, std::string& name, VolLevels& lv)
+{
+   std::vector<std::string> cols = Split(line, '\t');
+   if (cols.size() < 6)
+   {
+      // No tabs: take the last 5 space-separated numbers
+      std::vector<std::string> words;
+      std::istringstream ss(line);
+      for (std::string w; ss >> w;) words.push_back(w);
+      if (words.size() < 6)
+         return false;
+      cols.assign(1, "");
+      for (size_t i = 0; i + 5 < words.size(); i++)
+         cols[0] += (i ? " " : "") + words[i];
+      cols.insert(cols.end(), words.end() - 5, words.end());
+   }
+   const size_t n = cols.size();
+   name = Trim(cols[0]);
+   for (size_t i = 1; i + 5 < n; i++) name += "\t" + cols[i]; // should not happen
+   lv.table = ParseIntOr(cols[n - 5], 54);
+   lv.table2 = ParseIntOr(cols[n - 4], 54);
+   lv.bg = ParseIntOr(cols[n - 3], 0);
+   lv.rear = ParseIntOr(cols[n - 2], -4);
+   lv.front = ParseIntOr(cols[n - 1], -4);
+   return !name.empty();
+}
+
+static bool ImportPinVol(VolStore& s)
+{
+   const std::filesystem::path folder = settings.pinVolFolder;
+   std::ifstream tables(folder / "PinVolTables.ini");
+   if (!tables)
+      return false;
+   std::string line;
+   while (std::getline(tables, line))
+   {
+      if (!line.empty() && line.back() == '\r') line.pop_back();
+      if (Trim(line).empty() || Trim(line)[0] == '#')
+         continue;
+      std::string name; VolLevels lv;
+      if (ParseVolRow(line, name, lv) && !s.Find(name))
+         s.rows.emplace_back(name, lv);
+   }
+   std::ifstream levels(folder / "PinVolVol.ini");
+   while (std::getline(levels, line))
+   {
+      const size_t eq = line.find('=');
+      if (eq == std::string::npos || Trim(line)[0] == '#')
+         continue;
+      const std::string key = Lower(Trim(line.substr(0, eq)));
+      const int v = ParseIntOr(line.substr(eq + 1), -1);
+      if (v < 0) continue;
+      if (key == "global") s.global = v;
+      else if (key == "night") s.night = v;
+      else if (key == "default") s.def = v;
+   }
+   LOGI("Imported "s + std::to_string(s.rows.size()) + " volume rows from PinVolSSF (" + folder.string() + ")");
+   return true;
+}
+
+static void SaveVolumes()
+{
+   if (volPath.empty())
+      return;
+   std::ostringstream o;
+   o << "# SSF Impact volume levels (replaces PinVolSSF). Changed from the game: F12 > Plugin Settings > SSF Impact.\n"
+     << "# Global = global level, Night = global level in night mode, Default = table level for new tables\n"
+     << "Global = " << vol.global << "\nNight = " << vol.night << "\nDefault = " << vol.def << "\nNightMode = " << (vol.nightMode ? 1 : 0) << "\n\n"
+     << "[Tables]\n# name <tab> table volume <tab> secondary (unused) <tab> backglass dB <tab> rear exciters dB <tab> front exciters dB\n";
+   for (const auto& [name, lv] : vol.rows)
+      o << name << '\t' << lv.table << '\t' << lv.table2 << '\t' << lv.bg << '\t' << lv.rear << '\t' << lv.front << '\n';
+   const std::filesystem::path tmp = volPath.string() + ".tmp";
+   {
+      std::ofstream f(tmp, std::ios::binary | std::ios::trunc);
+      if (!f) { LOGW("Cannot write "s + tmp.string()); return; }
+      f << o.str();
+   }
+   std::error_code ec;
+   std::filesystem::rename(tmp, volPath, ec);
+   if (ec) LOGW("Cannot save "s + volPath.string() + ": " + ec.message());
+}
+
+static void LoadVolumes()
+{
+   vol = VolStore {};
+   volPath = settings.volumeFile.empty() ? PluginFolder() / "volumes.ini" : std::filesystem::path(settings.volumeFile);
+   std::ifstream f(volPath);
+   if (!f)
+   {
+      if (!ImportPinVol(vol))
+         LOGI("No volume file yet and no PinVolSSF levels to import, starting from defaults");
+      if (!vol.Find("System"))
+         vol.rows.insert(vol.rows.begin(), { "System", VolLevels { 65, 66, 0, -4, -4 } });
+      SaveVolumes();
+      return;
+   }
+   bool inTables = false;
+   std::string line;
+   while (std::getline(f, line))
+   {
+      if (!line.empty() && line.back() == '\r') line.pop_back();
+      const std::string t = Trim(line);
+      if (t.empty() || t[0] == '#' || t[0] == ';')
+         continue;
+      if (t[0] == '[') { inTables = Lower(t) == "[tables]"; continue; }
+      if (inTables)
+      {
+         std::string name; VolLevels lv;
+         if (ParseVolRow(line, name, lv) && !vol.Find(name))
+            vol.rows.emplace_back(name, lv);
+         continue;
+      }
+      const size_t eq = t.find('=');
+      if (eq == std::string::npos) continue;
+      const std::string key = Lower(Trim(t.substr(0, eq)));
+      const int v = ParseIntOr(t.substr(eq + 1), -1);
+      if (v < 0) continue;
+      if (key == "global") vol.global = v;
+      else if (key == "night") vol.night = v;
+      else if (key == "default") vol.def = v;
+      else if (key == "nightmode") vol.nightMode = v != 0;
+   }
+   if (!vol.Find("System"))
+      vol.rows.insert(vol.rows.begin(), { "System", VolLevels { 65, 66, 0, -4, -4 } });
+}
+
+static VolLevels& Row(const std::string& key)
+{
+   if (VolLevels* lv = vol.Find(key))
+      return *lv;
+   VolLevels lv = *vol.Find("System");
+   lv.table = lv.table2 = vol.def;
+   vol.rows.emplace_back(key, lv);
+   LOGI("New volume row '"s + key + "' (default level " + std::to_string(vol.def) + ")");
+   return vol.rows.back().second;
+}
+
+static int EffectiveGlobal() { return vol.nightMode ? vol.night : vol.global; }
+
+static void OpenEndpoint()
+{
+   if (endpointVol)
+      return;
+   const HRESULT hrInit = CoInitializeEx(nullptr, COINIT_APARTMENTTHREADED);
+   volComInit = SUCCEEDED(hrInit);
+   IMMDeviceEnumerator* enumerator = nullptr;
+   IMMDevice* device = nullptr;
+   if (SUCCEEDED(CoCreateInstance(__uuidof(MMDeviceEnumerator), nullptr, CLSCTX_ALL, __uuidof(IMMDeviceEnumerator), reinterpret_cast<void**>(&enumerator)))
+      && SUCCEEDED(enumerator->GetDefaultAudioEndpoint(eRender, eConsole, &device)))
+      device->Activate(__uuidof(IAudioEndpointVolume), CLSCTX_ALL, nullptr, reinterpret_cast<void**>(&endpointVol));
+   if (device) device->Release();
+   if (enumerator) enumerator->Release();
+   if (!endpointVol)
+      LOGW("Cannot open the Windows output volume, volume levels are not applied");
+}
+
+static void CloseEndpoint()
+{
+   if (endpointVol) { endpointVol->Release(); endpointVol = nullptr; }
+   if (volComInit) { CoUninitialize(); volComInit = false; }
+}
+
+// Table level as the Windows volume says it is now (the volume buttons change it directly)
+static void SyncTableFromWindows()
+{
+   if (!endpointVol || volKey.empty() || EffectiveGlobal() <= 0)
+      return;
+   float scalar = 0.f;
+   if (FAILED(endpointVol->GetMasterVolumeLevelScalar(&scalar)))
+      return;
+   VolLevels& lv = Row(volKey);
+   const float expected = EffectiveGlobal() * lv.table / 10000.f;
+   if (std::abs(scalar - expected) < 0.006f) // within rounding: keep the stored level
+      return;
+   lv.table = std::clamp(static_cast<int>(std::lround(scalar * 10000.f / EffectiveGlobal())), 0, 100);
+}
+
+static void ApplyWindowsVolume()
+{
+   if (!endpointVol || volKey.empty())
+      return;
+   const float scalar = std::clamp(EffectiveGlobal() * Row(volKey).table / 10000.f, 0.f, 1.f);
+   endpointVol->SetMasterVolumeLevelScalar(scalar, nullptr);
+}
+
+static std::filesystem::path ApoFilePath()
+{
+   if (!settings.apoFile.empty())
+      return settings.apoFile;
+   wchar_t buf[MAX_PATH * 2] = {};
+   DWORD size = sizeof(buf);
+   if (RegGetValueW(HKEY_LOCAL_MACHINE, L"SOFTWARE\\EqualizerAPO", L"ConfigPath", RRF_RT_REG_SZ | RRF_SUBKEY_WOW6464KEY, nullptr, buf, &size) != ERROR_SUCCESS)
+      return {};
+   return std::filesystem::path(buf) / "PinVolSSF.txt";
+}
+
+static std::string JoinChannels(const std::vector<std::string>& ch)
+{
+   std::string s;
+   for (const std::string& c : ch) s += (s.empty() ? "" : " ") + c;
+   return s;
+}
+
+static void ApplyApoGains()
+{
+   if (volKey.empty())
+      return;
+   const std::filesystem::path path = ApoFilePath();
+   if (path.empty())
+   {
+      LOGW("Equalizer APO config folder not found, exciter gains are not applied");
+      return;
+   }
+   const VolLevels& lv = Row(volKey);
+   const int rear = vol.nightMode ? NIGHT_EXCITER_DB : lv.rear;
+   const int front = vol.nightMode ? NIGHT_EXCITER_DB : lv.front;
+   std::ostringstream o;
+   o << "# Updated by the SSF Impact VPX plugin (replaces PinVolSSF) -- do not edit\r\n"
+     << "Stage: post-mix\r\n"
+     << "Channel: " << JoinChannels(settings.backglassChannels) << "\r\nPreamp: " << lv.bg << " dB\r\n"
+     << "Channel: " << JoinChannels(settings.frontChannels) << "\r\nPreamp: " << front << " dB\r\n"
+     << "Channel: " << JoinChannels(settings.rearChannels) << "\r\nPreamp: " << rear << " dB\r\n";
+   // Equalizer APO reloads on every write: only write when it changes
+   std::ifstream in(path, std::ios::binary);
+   std::stringstream current;
+   current << in.rdbuf();
+   in.close();
+   if (current.str() == o.str())
+      return;
+   std::ofstream f(path, std::ios::binary | std::ios::trunc);
+   if (!f) { LOGW("Cannot write "s + path.string()); return; }
+   f << o.str();
+}
+
+static void ApplyLevels()
+{
+   ApplyWindowsVolume();
+   ApplyApoGains();
+}
+
+static void VolumeGameStart(const std::string& tableName)
+{
+   if (!settings.manageVolume)
+      return;
+   LoadVolumes();
+   OpenEndpoint();
+   volKey = "VP." + tableName;
+   const VolLevels& lv = Row(volKey);
+   ApplyLevels();
+   volActive = true;
+   LOGI("Volume '"s + volKey + "': table " + std::to_string(lv.table) + ", global " + std::to_string(EffectiveGlobal()) + (vol.nightMode ? " (night mode)" : "")
+      + ", backglass " + std::to_string(lv.bg) + " dB, rear " + std::to_string(lv.rear) + " dB, front " + std::to_string(lv.front) + " dB");
+   SaveVolumes();
+}
+
+static void VolumeGameEnd()
+{
+   if (!volActive)
+      return;
+   SyncTableFromWindows();
+   volActive = false;
+   volKey = "System"; // back to the front end levels
+   ApplyLevels();
+   SaveVolumes();
+   CloseEndpoint();
+   volKey.clear();
+}
+
+// Menu getters / setters. VPX may also call the setters outside of a game (saved values): ignored.
+static float GetTableVolume() { if (volActive) { SyncTableFromWindows(); return static_cast<float>(Row(volKey).table); } return 54.f; }
+static void SetTableVolume(float v) { if (!volActive) return; Row(volKey).table = std::clamp(static_cast<int>(std::lround(v)), 0, 100); ApplyWindowsVolume(); SaveVolumes(); }
+static float GetGlobalVolume() { return volActive ? static_cast<float>(vol.nightMode ? vol.night : vol.global) : 49.f; }
+static void SetGlobalVolume(float v)
+{
+   if (!volActive) return;
+   SyncTableFromWindows();
+   (vol.nightMode ? vol.night : vol.global) = std::clamp(static_cast<int>(std::lround(v)), 0, 100);
+   ApplyWindowsVolume();
+   SaveVolumes();
+}
+static float GetBackglassGain() { return volActive ? static_cast<float>(Row(volKey).bg) : 0.f; }
+static void SetBackglassGain(float v) { if (!volActive) return; Row(volKey).bg = std::clamp(static_cast<int>(std::lround(v)), -30, 30); ApplyApoGains(); SaveVolumes(); }
+static float GetRearGain() { return volActive ? static_cast<float>(Row(volKey).rear) : -4.f; }
+static void SetRearGain(float v) { if (!volActive) return; Row(volKey).rear = std::clamp(static_cast<int>(std::lround(v)), -30, 30); ApplyApoGains(); SaveVolumes(); }
+static float GetFrontGain() { return volActive ? static_cast<float>(Row(volKey).front) : -4.f; }
+static void SetFrontGain(float v) { if (!volActive) return; Row(volKey).front = std::clamp(static_cast<int>(std::lround(v)), -30, 30); ApplyApoGains(); SaveVolumes(); }
+static int GetNightMode() { return volActive && vol.nightMode ? 1 : 0; }
+static void SetNightMode(int v)
+{
+   if (!volActive || (v != 0) == vol.nightMode) return;
+   SyncTableFromWindows();
+   vol.nightMode = v != 0;
+   ApplyLevels();
+   SaveVolumes();
 }
 
 ///////////////////////////////////////////////////////////////////////////////
@@ -1001,6 +1374,11 @@ static void MSGPIAPI OnGameStart(const unsigned int, void*, void*)
 {
    gameRunning = true;
    LoadSettings();
+   {
+      VPXTableInfo tableInfo {};
+      vpxApi->GetTableInfo(&tableInfo);
+      VolumeGameStart(std::filesystem::path(tableInfo.path ? tableInfo.path : "").stem().string());
+   }
    char buf[256];
    snprintf(buf, sizeof(buf), "Levels: master %.2f, flipper %.2f, sling %.2f, bumper %.2f, knocker %.2f, shaker %.2f, gear %.2f, balance %.2f, sub %.2f; shaker %.0f Hz pulse %.1f Hz length x%.2f; thump length %.2f low cut %.0f Hz",
       masterProp_Get(), flipperProp_Get(), slingProp_Get(), bumperProp_Get(), knockerProp_Get(), shakerProp_Get(), gearProp_Get(), balanceProp_Get(), subProp_Get(),
@@ -1019,6 +1397,7 @@ static void MSGPIAPI OnGameEnd(const unsigned int, void*, void*)
 {
    gameRunning = false;
    eventStream = nullptr;
+   VolumeGameEnd();
    if (audio)
    {
       audio->AllOff();
@@ -1037,6 +1416,8 @@ MSGPI_EXPORT void MSGPIAPI SSFImpactPluginLoad(const uint32_t sessionId, const M
    endpointId = sessionId;
    LPISetup(endpointId, msgApi);
 
+   for (MsgSettingDef* prop : volumeProps)
+      msgApi->RegisterSetting(endpointId, prop);
    for (MsgSettingDef* prop : allProps)
       msgApi->RegisterSetting(endpointId, prop);
 
@@ -1086,6 +1467,7 @@ MSGPI_EXPORT void MSGPIAPI SSFImpactPluginUnload()
    msgApi->ReleaseMsgID(onGameEndId);
    msgApi->ReleaseMsgID(onActionChangedId);
    eventStream = nullptr;
+   VolumeGameEnd();
    if (audio)
    {
       audio->Stop();

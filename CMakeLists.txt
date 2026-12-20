@@ -22,4 +22,4 @@ set_target_properties(SSFImpactPlugin PROPERTIES
    OUTPUT_NAME "plugin-ssfimpact64"
    MSVC_RUNTIME_LIBRARY "MultiThreaded"
 )
-target_link_libraries(SSFImpactPlugin PRIVATE ole32 avrt)
+target_link_libraries(SSFImpactPlugin PRIVATE ole32 avrt advapi32)
