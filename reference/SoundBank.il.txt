@@ -1,0 +1,221 @@
+﻿===== SoundBank::get_Names
+  IL_0000: ldsfld SoundBank::names
+  IL_0005: ret 
+===== SoundBank::set_Names
+  IL_0000: ldarg.0 
+  IL_0001: stsfld SoundBank::names
+  IL_0006: ret 
+===== SoundBank::get_Ports
+  IL_0000: ldsfld SoundBank::ports
+  IL_0005: ret 
+===== SoundBank::set_Ports
+  IL_0000: ldarg.0 
+  IL_0001: stsfld SoundBank::ports
+  IL_0006: ret 
+===== SoundBank::BankNames
+  IL_0000: nop 
+  IL_0001: ldsfld SoundBank::names
+  IL_0006: stloc.0 
+  IL_0007: br.s IL_0009
+  IL_0009: ldloc.0 
+  IL_000A: ret 
+===== SoundBank::PrepBox
+  IL_0000: nop 
+  IL_0001: nop 
+  IL_0002: ldarg.1 
+  IL_0003: ldc.i4 44100
+  IL_0008: ldc.i4.0 
+  IL_0009: ldc.i4.0 
+  IL_000A: conv.i 
+  IL_000B: ldc.i4.0 
+  IL_000C: conv.i 
+  IL_000D: call tok 0A00052B
+  IL_0012: pop 
+  IL_0013: nop 
+  IL_0014: leave.s IL_0028
+  IL_0016: pop 
+  IL_0017: nop 
+  IL_0018: ldstr "Could Not Initialze Bass. SSFImpactor disabled for events."
+  IL_001D: call Log::Write
+  IL_0022: nop 
+  IL_0023: leave IL_01DD
+  IL_0028: newobj List`1::.ctor
+  IL_002D: dup 
+  IL_002E: ldc.i4.0 
+  IL_002F: callvirt List`1::Add
+  IL_0034: nop 
+  IL_0035: dup 
+  IL_0036: ldc.i4.1 
+  IL_0037: callvirt List`1::Add
+  IL_003C: nop 
+  IL_003D: dup 
+  IL_003E: ldc.i4.2 
+  IL_003F: callvirt List`1::Add
+  IL_0044: nop 
+  IL_0045: dup 
+  IL_0046: ldc.i4.3 
+  IL_0047: callvirt List`1::Add
+  IL_004C: nop 
+  IL_004D: dup 
+  IL_004E: ldc.i4.4 
+  IL_004F: callvirt List`1::Add
+  IL_0054: nop 
+  IL_0055: dup 
+  IL_0056: ldc.i4.5 
+  IL_0057: callvirt List`1::Add
+  IL_005C: nop 
+  IL_005D: dup 
+  IL_005E: ldc.i4.6 
+  IL_005F: callvirt List`1::Add
+  IL_0064: nop 
+  IL_0065: dup 
+  IL_0066: ldc.i4.7 
+  IL_0067: callvirt List`1::Add
+  IL_006C: nop 
+  IL_006D: dup 
+  IL_006E: ldc.i4.8 
+  IL_006F: callvirt List`1::Add
+  IL_0074: nop 
+  IL_0075: dup 
+  IL_0076: ldc.i4.s 9
+  IL_0078: callvirt List`1::Add
+  IL_007D: nop 
+  IL_007E: dup 
+  IL_007F: ldc.i4.s 10
+  IL_0081: callvirt List`1::Add
+  IL_0086: nop 
+  IL_0087: dup 
+  IL_0088: ldc.i4.s 11
+  IL_008A: callvirt List`1::Add
+  IL_008F: nop 
+  IL_0090: dup 
+  IL_0091: ldc.i4.s 12
+  IL_0093: callvirt List`1::Add
+  IL_0098: nop 
+  IL_0099: dup 
+  IL_009A: ldc.i4.s 13
+  IL_009C: callvirt List`1::Add
+  IL_00A1: nop 
+  IL_00A2: dup 
+  IL_00A3: ldc.i4.s 14
+  IL_00A5: callvirt List`1::Add
+  IL_00AA: nop 
+  IL_00AB: stsfld SoundBank::ports
+  IL_00B0: newobj List`1::.ctor
+  IL_00B5: dup 
+  IL_00B6: ldstr "FlipperLeft"
+  IL_00BB: callvirt List`1::Add
+  IL_00C0: nop 
+  IL_00C1: dup 
+  IL_00C2: ldstr "FlipperRight"
+  IL_00C7: callvirt List`1::Add
+  IL_00CC: nop 
+  IL_00CD: dup 
+  IL_00CE: ldstr "SlingshotLeft"
+  IL_00D3: callvirt List`1::Add
+  IL_00D8: nop 
+  IL_00D9: dup 
+  IL_00DA: ldstr "SlingshotRight"
+  IL_00DF: callvirt List`1::Add
+  IL_00E4: nop 
+  IL_00E5: dup 
+  IL_00E6: ldstr "10-BumperBackLeft"
+  IL_00EB: callvirt List`1::Add
+  IL_00F0: nop 
+  IL_00F1: dup 
+  IL_00F2: ldstr "10-BumperBackCenter"
+  IL_00F7: callvirt List`1::Add
+  IL_00FC: nop 
+  IL_00FD: dup 
+  IL_00FE: ldstr "10-BumperBackRight"
+  IL_0103: callvirt List`1::Add
+  IL_0108: nop 
+  IL_0109: dup 
+  IL_010A: ldstr "10-BumperMiddleLeft"
+  IL_010F: callvirt List`1::Add
+  IL_0114: nop 
+  IL_0115: dup 
+  IL_0116: ldstr "10-BumperMiddleCenter"
+  IL_011B: callvirt List`1::Add
+  IL_0120: nop 
+  IL_0121: dup 
+  IL_0122: ldstr "10-BumperMiddleRight"
+  IL_0127: callvirt List`1::Add
+  IL_012C: nop 
+  IL_012D: dup 
+  IL_012E: ldstr "Knocker"
+  IL_0133: callvirt List`1::Add
+  IL_0138: nop 
+  IL_0139: dup 
+  IL_013A: ldstr "Shaker"
+  IL_013F: callvirt List`1::Add
+  IL_0144: nop 
+  IL_0145: dup 
+  IL_0146: ldstr "Gear"
+  IL_014B: callvirt List`1::Add
+  IL_0150: nop 
+  IL_0151: dup 
+  IL_0152: ldstr "HellBallMotor"
+  IL_0157: callvirt List`1::Add
+  IL_015C: nop 
+  IL_015D: dup 
+  IL_015E: ldstr "Bell"
+  IL_0163: callvirt List`1::Add
+  IL_0168: nop 
+  IL_0169: stsfld SoundBank::names
+  IL_016E: nop 
+  IL_016F: ldsfld SoundBank::ports
+  IL_0174: callvirt List`1::get_Count
+  IL_0179: ldc.i4.1 
+  IL_017A: sub 
+  IL_017B: stloc.0 
+  IL_017C: ldstr "Initializing SSFImpactor 'Hardware'...
+"
+  IL_0181: call Log::Write
+  IL_0186: nop 
+  IL_0187: ldc.i4.0 
+  IL_0188: stloc.1 
+  IL_0189: br.s IL_01B3
+  IL_018B: nop 
+  IL_018C: ldstr "PORT {0}: {1}"
+  IL_0191: ldloca.s 1
+  IL_0193: call Int32::ToString
+  IL_0198: ldsfld SoundBank::names
+  IL_019D: ldloc.1 
+  IL_019E: callvirt List`1::get_Item
+  IL_01A3: call String::Format
+  IL_01A8: call Log::Write
+  IL_01AD: nop 
+  IL_01AE: nop 
+  IL_01AF: ldloc.1 
+  IL_01B0: ldc.i4.1 
+  IL_01B1: add 
+  IL_01B2: stloc.1 
+  IL_01B3: ldloc.1 
+  IL_01B4: ldloc.0 
+  IL_01B5: clt 
+  IL_01B7: stloc.2 
+  IL_01B8: ldloc.2 
+  IL_01B9: brtrue.s IL_018B
+  IL_01BB: ldstr "SSFImpactor: {0} ready."
+  IL_01C0: ldsfld SoundBank::ports
+  IL_01C5: callvirt List`1::get_Count
+  IL_01CA: stloc.3 
+  IL_01CB: ldloca.s 3
+  IL_01CD: call Int32::ToString
+  IL_01D2: call String::Format
+  IL_01D7: call Log::Write
+  IL_01DC: nop 
+  IL_01DD: ret 
+===== SoundBank::.cctor
+  IL_0000: newobj List`1::.ctor
+  IL_0005: stsfld SoundBank::ports
+  IL_000A: newobj List`1::.ctor
+  IL_000F: stsfld SoundBank::names
+  IL_0014: nop 
+  IL_0015: ret 
+===== SoundBank::.ctor
+  IL_0000: ldarg.0 
+  IL_0001: call Object::.ctor
+  IL_0006: nop 
+  IL_0007: ret 

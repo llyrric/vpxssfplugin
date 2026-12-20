@@ -1,0 +1,876 @@
+﻿===== SSFImpactController::get_FrontExciters
+  IL_0000: nop 
+  IL_0001: ldarg.0 
+  IL_0002: ldfld SSFImpactController::_FrontExciters
+  IL_0007: stloc.0 
+  IL_0008: br.s IL_000A
+  IL_000A: ldloc.0 
+  IL_000B: ret 
+===== SSFImpactController::set_FrontExciters
+  IL_0000: nop 
+  IL_0001: ldarg.0 
+  IL_0002: ldarg.1 
+  IL_0003: stfld SSFImpactController::_FrontExciters
+  IL_0008: ret 
+===== SSFImpactController::get_RearExciters
+  IL_0000: nop 
+  IL_0001: ldarg.0 
+  IL_0002: ldfld SSFImpactController::_RearExciters
+  IL_0007: stloc.0 
+  IL_0008: br.s IL_000A
+  IL_000A: ldloc.0 
+  IL_000B: ret 
+===== SSFImpactController::set_RearExciters
+  IL_0000: nop 
+  IL_0001: ldarg.0 
+  IL_0002: ldarg.1 
+  IL_0003: stfld SSFImpactController::_RearExciters
+  IL_0008: ret 
+===== SSFImpactController::get_BassShaker1
+  IL_0000: nop 
+  IL_0001: ldarg.0 
+  IL_0002: ldfld SSFImpactController::_Shaker1
+  IL_0007: stloc.0 
+  IL_0008: br.s IL_000A
+  IL_000A: ldloc.0 
+  IL_000B: ret 
+===== SSFImpactController::set_BassShaker1
+  IL_0000: nop 
+  IL_0001: ldarg.0 
+  IL_0002: ldarg.1 
+  IL_0003: stfld SSFImpactController::_Shaker1
+  IL_0008: ret 
+===== SSFImpactController::get_BassShaker2
+  IL_0000: nop 
+  IL_0001: ldarg.0 
+  IL_0002: ldfld SSFImpactController::_Shaker2
+  IL_0007: stloc.0 
+  IL_0008: br.s IL_000A
+  IL_000A: ldloc.0 
+  IL_000B: ret 
+===== SSFImpactController::set_BassShaker2
+  IL_0000: nop 
+  IL_0001: ldarg.0 
+  IL_0002: ldarg.1 
+  IL_0003: stfld SSFImpactController::_Shaker2
+  IL_0008: ret 
+===== SSFImpactController::get_LowImpactMode
+  IL_0000: nop 
+  IL_0001: ldarg.0 
+  IL_0002: ldflda SSFImpactController::_LowImpactMode
+  IL_0007: call Boolean::ToString
+  IL_000C: stloc.0 
+  IL_000D: br.s IL_000F
+  IL_000F: ldloc.0 
+  IL_0010: ret 
+===== SSFImpactController::set_LowImpactMode
+  IL_0000: nop 
+  IL_0001: ldarg.1 
+  IL_0002: ldarg.0 
+  IL_0003: ldflda SSFImpactController::_LowImpactMode
+  IL_0008: call Boolean::TryParse
+  IL_000D: pop 
+  IL_000E: ret 
+===== SSFImpactController::get_DeviceNumber
+  IL_0000: nop 
+  IL_0001: ldarg.0 
+  IL_0002: ldfld SSFImpactController::_DeviceNumber
+  IL_0007: stloc.0 
+  IL_0008: br.s IL_000A
+  IL_000A: ldloc.0 
+  IL_000B: ret 
+===== SSFImpactController::set_DeviceNumber
+  IL_0000: nop 
+  IL_0001: ldarg.0 
+  IL_0002: ldarg.1 
+  IL_0003: stfld SSFImpactController::_DeviceNumber
+  IL_0008: ret 
+===== SSFImpactController::get_ImpactFactor
+  IL_0000: nop 
+  IL_0001: ldarg.0 
+  IL_0002: ldfld SSFImpactController::_ImpactAmount
+  IL_0007: stloc.0 
+  IL_0008: br.s IL_000A
+  IL_000A: ldloc.0 
+  IL_000B: ret 
+===== SSFImpactController::set_ImpactFactor
+  IL_0000: nop 
+  IL_0001: ldarg.0 
+  IL_0002: ldarg.1 
+  IL_0003: ldc.r4 100
+  IL_0008: div 
+  IL_0009: stfld SSFImpactController::_ImpactAmount
+  IL_000E: ret 
+===== SSFImpactController::get_ShakerImpactFactor
+  IL_0000: nop 
+  IL_0001: ldarg.0 
+  IL_0002: ldfld SSFImpactController::_ShakeAmount
+  IL_0007: stloc.0 
+  IL_0008: br.s IL_000A
+  IL_000A: ldloc.0 
+  IL_000B: ret 
+===== SSFImpactController::set_ShakerImpactFactor
+  IL_0000: nop 
+  IL_0001: ldarg.0 
+  IL_0002: ldarg.1 
+  IL_0003: ldc.r4 100
+  IL_0008: div 
+  IL_0009: stfld SSFImpactController::_ShakeAmount
+  IL_000E: ret 
+===== SSFImpactController::get_FlipperLevel
+  IL_0000: nop 
+  IL_0001: ldarg.0 
+  IL_0002: ldfld SSFImpactController::_FlipperVolume
+  IL_0007: stloc.0 
+  IL_0008: br.s IL_000A
+  IL_000A: ldloc.0 
+  IL_000B: ret 
+===== SSFImpactController::set_FlipperLevel
+  IL_0000: nop 
+  IL_0001: ldarg.0 
+  IL_0002: ldarg.1 
+  IL_0003: ldc.r4 100
+  IL_0008: div 
+  IL_0009: stfld SSFImpactController::_FlipperVolume
+  IL_000E: ret 
+===== SSFImpactController::get_BumperLevel
+  IL_0000: nop 
+  IL_0001: ldarg.0 
+  IL_0002: ldfld SSFImpactController::_BumperVolume
+  IL_0007: stloc.0 
+  IL_0008: br.s IL_000A
+  IL_000A: ldloc.0 
+  IL_000B: ret 
+===== SSFImpactController::set_BumperLevel
+  IL_0000: nop 
+  IL_0001: ldarg.0 
+  IL_0002: ldarg.1 
+  IL_0003: ldc.r4 100
+  IL_0008: div 
+  IL_0009: stfld SSFImpactController::_BumperVolume
+  IL_000E: ret 
+===== SSFImpactController::get_SlingsLevel
+  IL_0000: nop 
+  IL_0001: ldarg.0 
+  IL_0002: ldfld SSFImpactController::_SlingsEtAlVolume
+  IL_0007: stloc.0 
+  IL_0008: br.s IL_000A
+  IL_000A: ldloc.0 
+  IL_000B: ret 
+===== SSFImpactController::set_SlingsLevel
+  IL_0000: nop 
+  IL_0001: ldarg.0 
+  IL_0002: ldarg.1 
+  IL_0003: ldc.r4 100
+  IL_0008: div 
+  IL_0009: stfld SSFImpactController::_SlingsEtAlVolume
+  IL_000E: ret 
+===== SSFImpactController::get_GearLevel
+  IL_0000: nop 
+  IL_0001: ldarg.0 
+  IL_0002: ldfld SSFImpactController::_GearLevel
+  IL_0007: stloc.0 
+  IL_0008: br.s IL_000A
+  IL_000A: ldloc.0 
+  IL_000B: ret 
+===== SSFImpactController::set_GearLevel
+  IL_0000: nop 
+  IL_0001: ldarg.0 
+  IL_0002: ldarg.1 
+  IL_0003: ldc.r4 100
+  IL_0008: div 
+  IL_0009: stfld SSFImpactController::_GearLevel
+  IL_000E: ret 
+===== SSFImpactController::Init  (skipped: Could not load file or assembly 'ManagedBass, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null' or one of its dependencies. The system cannot find the file specified.)
+===== SSFImpactController::Finish
+  IL_0000: nop 
+  IL_0001: ldarg.0 
+  IL_0002: ldfld SSFImpactController::haveBass
+  IL_0007: ldc.i4.0 
+  IL_0008: ceq 
+  IL_000A: stloc.0 
+  IL_000B: ldloc.0 
+  IL_000C: brfalse.s IL_001C
+  IL_000E: nop 
+  IL_000F: ldstr "!haveBass test kickout, Finish()"
+  IL_0014: call Log::Write
+  IL_0019: nop 
+  IL_001A: br.s IL_0059
+  IL_001C: ldarg.0 
+  IL_001D: ldfld SSFImpactController::stream
+  IL_0022: ldc.i4.0 
+  IL_0023: cgt.un 
+  IL_0025: stloc.1 
+  IL_0026: ldloc.1 
+  IL_0027: brfalse.s IL_0037
+  IL_0029: nop 
+  IL_002A: ldarg.0 
+  IL_002B: ldfld SSFImpactController::stream
+  IL_0030: call tok 0A00051A
+  IL_0035: pop 
+  IL_0036: nop 
+  IL_0037: ldarg.0 
+  IL_0038: ldnull 
+  IL_0039: callvirt OutputControllerBase::set_Outputs
+  IL_003E: nop 
+  IL_003F: nop 
+  IL_0040: call tok 0A00051B
+  IL_0045: pop 
+  IL_0046: nop 
+  IL_0047: leave.s IL_0059
+  IL_0049: pop 
+  IL_004A: nop 
+  IL_004B: ldstr "Bass subsystem was not initialized"
+  IL_0050: call Log::Write
+  IL_0055: nop 
+  IL_0056: nop 
+  IL_0057: leave.s IL_0059
+  IL_0059: ret 
+===== SSFImpactController::Update
+  IL_0000: nop 
+  IL_0001: nop 
+  IL_0002: nop 
+  IL_0003: ldarg.0 
+  IL_0004: callvirt OutputControllerBase::get_Outputs
+  IL_0009: callvirt ExtList`1::GetEnumerator
+  IL_000E: stloc.0 
+  IL_000F: br IL_02AC
+  IL_0014: ldloc.0 
+  IL_0015: callvirt IEnumerator`1::get_Current
+  IL_001A: stloc.1 
+  IL_001B: nop 
+  IL_001C: ldloc.1 
+  IL_001D: callvirt IOutput::get_Number
+  IL_0022: ldc.i4.s 11
+  IL_0024: ceq 
+  IL_0026: stloc.2 
+  IL_0027: ldloc.2 
+  IL_0028: brfalse.s IL_0042
+  IL_002A: nop 
+  IL_002B: ldarg.0 
+  IL_002C: ldfld SSFImpactController::fakeShaker
+  IL_0031: ldloc.1 
+  IL_0032: callvirt IOutput::get_Value
+  IL_0037: callvirt Faker::SetSpeed
+  IL_003C: nop 
+  IL_003D: br IL_02AC
+  IL_0042: ldloc.1 
+  IL_0043: callvirt IOutput::get_Number
+  IL_0048: ldc.i4.s 12
+  IL_004A: ceq 
+  IL_004C: stloc.3 
+  IL_004D: ldloc.3 
+  IL_004E: brfalse.s IL_0068
+  IL_0050: nop 
+  IL_0051: ldarg.0 
+  IL_0052: ldfld SSFImpactController::fakeGear
+  IL_0057: ldloc.1 
+  IL_0058: callvirt IOutput::get_Value
+  IL_005D: callvirt SSFGear::GearSet
+  IL_0062: nop 
+  IL_0063: br IL_02AC
+  IL_0068: ldarg.0 
+  IL_0069: ldfld SSFImpactController::Contactors
+  IL_006E: ldloc.1 
+  IL_006F: callvirt IOutput::get_Number
+  IL_0074: callvirt List`1::get_Item
+  IL_0079: ldfld SSFnoid::fired
+  IL_007E: brfalse.s IL_00A0
+  IL_0080: ldarg.0 
+  IL_0081: ldfld SSFImpactController::Contactors
+  IL_0086: ldloc.1 
+  IL_0087: callvirt IOutput::get_Number
+  IL_008C: callvirt List`1::get_Item
+  IL_0091: ldfld SSFnoid::Value
+  IL_0096: ldloc.1 
+  IL_0097: callvirt IOutput::get_Value
+  IL_009C: ceq 
+  IL_009E: br.s IL_00A1
+  IL_00A0: ldc.i4.0 
+  IL_00A1: stloc.s 4
+  IL_00A3: ldloc.s 4
+  IL_00A5: brfalse.s IL_00AD
+  IL_00A7: nop 
+  IL_00A8: br IL_02AC
+  IL_00AD: ldloc.1 
+  IL_00AE: callvirt IOutput::get_Value
+  IL_00B3: ldc.i4.0 
+  IL_00B4: cgt.un 
+  IL_00B6: stloc.s 5
+  IL_00B8: ldloc.s 5
+  IL_00BA: brfalse IL_027B
+  IL_00BF: nop 
+  IL_00C0: ldarg.0 
+  IL_00C1: ldfld SSFImpactController::stream
+  IL_00C6: ldc.i4.0 
+  IL_00C7: cgt.un 
+  IL_00C9: stloc.s 6
+  IL_00CB: ldloc.s 6
+  IL_00CD: brfalse IL_0278
+  IL_00D2: nop 
+  IL_00D3: ldloc.1 
+  IL_00D4: callvirt IOutput::get_Number
+  IL_00D9: ldc.i4.4 
+  IL_00DA: blt.s IL_00E8
+  IL_00DC: ldloc.1 
+  IL_00DD: callvirt IOutput::get_Number
+  IL_00E2: ldc.i4.s 9
+  IL_00E4: cgt 
+  IL_00E6: br.s IL_00E9
+  IL_00E8: ldc.i4.1 
+  IL_00E9: stloc.s 7
+  IL_00EB: ldloc.s 7
+  IL_00ED: brfalse.s IL_0149
+  IL_00EF: nop 
+  IL_00F0: ldarg.0 
+  IL_00F1: ldfld SSFImpactController::stream
+  IL_00F6: ldc.i4.0 
+  IL_00F7: cgt.un 
+  IL_00F9: stloc.s 8
+  IL_00FB: ldloc.s 8
+  IL_00FD: brfalse.s IL_011B
+  IL_00FF: nop 
+  IL_0100: ldarg.0 
+  IL_0101: ldfld SSFImpactController::stream
+  IL_0106: ldc.i4.2 
+  IL_0107: ldarg.0 
+  IL_0108: ldfld SSFImpactController::_SlingsEtAlVolume
+  IL_010D: ldarg.0 
+  IL_010E: ldfld SSFImpactController::_ImpactAmount
+  IL_0113: mul 
+  IL_0114: call tok 0A00051D
+  IL_0119: pop 
+  IL_011A: nop 
+  IL_011B: ldarg.0 
+  IL_011C: ldfld SSFImpactController::stream1
+  IL_0121: ldc.i4.0 
+  IL_0122: cgt.un 
+  IL_0124: stloc.s 9
+  IL_0126: ldloc.s 9
+  IL_0128: brfalse.s IL_0146
+  IL_012A: nop 
+  IL_012B: ldarg.0 
+  IL_012C: ldfld SSFImpactController::stream1
+  IL_0131: ldc.i4.2 
+  IL_0132: ldarg.0 
+  IL_0133: ldfld SSFImpactController::_SlingsEtAlVolume
+  IL_0138: ldarg.0 
+  IL_0139: ldfld SSFImpactController::_ImpactAmount
+  IL_013E: mul 
+  IL_013F: call tok 0A00051D
+  IL_0144: pop 
+  IL_0145: nop 
+  IL_0146: nop 
+  IL_0147: br.s IL_01A1
+  IL_0149: nop 
+  IL_014A: ldarg.0 
+  IL_014B: ldfld SSFImpactController::stream
+  IL_0150: ldc.i4.0 
+  IL_0151: cgt.un 
+  IL_0153: stloc.s 10
+  IL_0155: ldloc.s 10
+  IL_0157: brfalse.s IL_0175
+  IL_0159: nop 
+  IL_015A: ldarg.0 
+  IL_015B: ldfld SSFImpactController::stream
+  IL_0160: ldc.i4.2 
+  IL_0161: ldarg.0 
+  IL_0162: ldfld SSFImpactController::_BumperVolume
+  IL_0167: ldarg.0 
+  IL_0168: ldfld SSFImpactController::_ImpactAmount
+  IL_016D: mul 
+  IL_016E: call tok 0A00051D
+  IL_0173: pop 
+  IL_0174: nop 
+  IL_0175: ldarg.0 
+  IL_0176: ldfld SSFImpactController::stream1
+  IL_017B: ldc.i4.0 
+  IL_017C: cgt.un 
+  IL_017E: stloc.s 11
+  IL_0180: ldloc.s 11
+  IL_0182: brfalse.s IL_01A0
+  IL_0184: nop 
+  IL_0185: ldarg.0 
+  IL_0186: ldfld SSFImpactController::stream1
+  IL_018B: ldc.i4.2 
+  IL_018C: ldarg.0 
+  IL_018D: ldfld SSFImpactController::_BumperVolume
+  IL_0192: ldarg.0 
+  IL_0193: ldfld SSFImpactController::_ImpactAmount
+  IL_0198: mul 
+  IL_0199: call tok 0A00051D
+  IL_019E: pop 
+  IL_019F: nop 
+  IL_01A0: nop 
+  IL_01A1: ldloc.1 
+  IL_01A2: callvirt IOutput::get_Number
+  IL_01A7: ldc.i4.2 
+  IL_01A8: clt 
+  IL_01AA: stloc.s 12
+  IL_01AC: ldloc.s 12
+  IL_01AE: brfalse.s IL_0208
+  IL_01B0: nop 
+  IL_01B1: ldarg.0 
+  IL_01B2: ldfld SSFImpactController::stream
+  IL_01B7: ldc.i4.0 
+  IL_01B8: cgt.un 
+  IL_01BA: stloc.s 13
+  IL_01BC: ldloc.s 13
+  IL_01BE: brfalse.s IL_01DC
+  IL_01C0: nop 
+  IL_01C1: ldarg.0 
+  IL_01C2: ldfld SSFImpactController::stream
+  IL_01C7: ldc.i4.2 
+  IL_01C8: ldarg.0 
+  IL_01C9: ldfld SSFImpactController::_FlipperVolume
+  IL_01CE: ldarg.0 
+  IL_01CF: ldfld SSFImpactController::_ImpactAmount
+  IL_01D4: mul 
+  IL_01D5: call tok 0A00051D
+  IL_01DA: pop 
+  IL_01DB: nop 
+  IL_01DC: ldarg.0 
+  IL_01DD: ldfld SSFImpactController::stream1
+  IL_01E2: ldc.i4.0 
+  IL_01E3: cgt.un 
+  IL_01E5: stloc.s 14
+  IL_01E7: ldloc.s 14
+  IL_01E9: brfalse.s IL_0207
+  IL_01EB: nop 
+  IL_01EC: ldarg.0 
+  IL_01ED: ldfld SSFImpactController::stream1
+  IL_01F2: ldc.i4.2 
+  IL_01F3: ldarg.0 
+  IL_01F4: ldfld SSFImpactController::_FlipperVolume
+  IL_01F9: ldarg.0 
+  IL_01FA: ldfld SSFImpactController::_ImpactAmount
+  IL_01FF: mul 
+  IL_0200: call tok 0A00051D
+  IL_0205: pop 
+  IL_0206: nop 
+  IL_0207: nop 
+  IL_0208: ldarg.0 
+  IL_0209: ldfld SSFImpactController::_LowImpactMode
+  IL_020E: ldc.i4.0 
+  IL_020F: ceq 
+  IL_0211: stloc.s 15
+  IL_0213: ldloc.s 15
+  IL_0215: brfalse.s IL_0235
+  IL_0217: nop 
+  IL_0218: ldarg.0 
+  IL_0219: ldfld SSFImpactController::stream
+  IL_021E: ldc.i4.1 
+  IL_021F: call tok 0A00051E
+  IL_0224: pop 
+  IL_0225: ldarg.0 
+  IL_0226: ldfld SSFImpactController::stream1
+  IL_022B: ldc.i4.1 
+  IL_022C: call tok 0A00051E
+  IL_0231: pop 
+  IL_0232: nop 
+  IL_0233: br.s IL_0244
+  IL_0235: nop 
+  IL_0236: ldarg.0 
+  IL_0237: ldfld SSFImpactController::stream
+  IL_023C: ldc.i4.1 
+  IL_023D: call tok 0A00051E
+  IL_0242: pop 
+  IL_0243: nop 
+  IL_0244: ldarg.0 
+  IL_0245: ldfld SSFImpactController::Contactors
+  IL_024A: ldloc.1 
+  IL_024B: callvirt IOutput::get_Number
+  IL_0250: callvirt List`1::get_Item
+  IL_0255: ldc.i4.1 
+  IL_0256: stfld SSFnoid::fired
+  IL_025B: ldarg.0 
+  IL_025C: ldfld SSFImpactController::Contactors
+  IL_0261: ldloc.1 
+  IL_0262: callvirt IOutput::get_Number
+  IL_0267: callvirt List`1::get_Item
+  IL_026C: ldloc.1 
+  IL_026D: callvirt IOutput::get_Value
+  IL_0272: stfld SSFnoid::Value
+  IL_0277: nop 
+  IL_0278: nop 
+  IL_0279: br.s IL_02AB
+  IL_027B: nop 
+  IL_027C: ldarg.0 
+  IL_027D: ldfld SSFImpactController::Contactors
+  IL_0282: ldloc.1 
+  IL_0283: callvirt IOutput::get_Number
+  IL_0288: callvirt List`1::get_Item
+  IL_028D: ldc.i4.0 
+  IL_028E: stfld SSFnoid::fired
+  IL_0293: ldarg.0 
+  IL_0294: ldfld SSFImpactController::Contactors
+  IL_0299: ldloc.1 
+  IL_029A: callvirt IOutput::get_Number
+  IL_029F: callvirt List`1::get_Item
+  IL_02A4: ldc.i4.0 
+  IL_02A5: stfld SSFnoid::Value
+  IL_02AA: nop 
+  IL_02AB: nop 
+  IL_02AC: ldloc.0 
+  IL_02AD: callvirt IEnumerator::MoveNext
+  IL_02B2: brtrue IL_0014
+  IL_02B7: leave.s IL_02C4
+  IL_02B9: ldloc.0 
+  IL_02BA: brfalse.s IL_02C3
+  IL_02BC: ldloc.0 
+  IL_02BD: callvirt IDisposable::Dispose
+  IL_02C2: nop 
+  IL_02C3: endfinally 
+  IL_02C4: nop 
+  IL_02C5: leave.s IL_02E4
+  IL_02C7: stloc.s 16
+  IL_02C9: nop 
+  IL_02CA: ldstr "UPDATE EXCEPTION:: "
+  IL_02CF: ldloc.s 16
+  IL_02D1: callvirt Exception::get_Message
+  IL_02D6: call String::Concat
+  IL_02DB: call Log::Write
+  IL_02E0: nop 
+  IL_02E1: nop 
+  IL_02E2: leave.s IL_02E4
+  IL_02E4: ret 
+===== SSFImpactController::OnOutputValueChanged
+  IL_0000: nop 
+  IL_0001: ldarg.1 
+  IL_0002: callvirt IOutput::get_Number
+  IL_0007: ldarg.0 
+  IL_0008: ldfld SSFImpactController::Contactors
+  IL_000D: callvirt List`1::get_Count
+  IL_0012: ldc.i4.1 
+  IL_0013: sub 
+  IL_0014: cgt 
+  IL_0016: stloc.0 
+  IL_0017: ldloc.0 
+  IL_0018: brfalse.s IL_001D
+  IL_001A: nop 
+  IL_001B: br.s IL_003A
+  IL_001D: ldarg.0 
+  IL_001E: callvirt OutputControllerBase::get_Outputs
+  IL_0023: ldarg.1 
+  IL_0024: callvirt IOutput::get_Number
+  IL_0029: callvirt ExtList`1::get_Item
+  IL_002E: ldarg.1 
+  IL_002F: callvirt IOutput::get_Value
+  IL_0034: callvirt IOutput::set_Value
+  IL_0039: nop 
+  IL_003A: ret 
+===== SSFImpactController::AddOutputs
+  IL_0000: nop 
+  IL_0001: newobj <>c__DisplayClass70_0::.ctor
+  IL_0006: stloc.0 
+  IL_0007: ldloc.0 
+  IL_0008: ldc.i4.0 
+  IL_0009: stfld <>c__DisplayClass70_0::i
+  IL_000E: br IL_00FF
+  IL_0013: nop 
+  IL_0014: ldarg.0 
+  IL_0015: callvirt OutputControllerBase::get_Outputs
+  IL_001A: ldloc.0 
+  IL_001B: ldftn <>c__DisplayClass70_0::<AddOutputs>b__0
+  IL_0021: newobj Func`2::.ctor
+  IL_0026: call Enumerable::Any
+  IL_002B: ldc.i4.0 
+  IL_002C: ceq 
+  IL_002E: stloc.1 
+  IL_002F: ldloc.1 
+  IL_0030: brfalse IL_00EE
+  IL_0035: nop 
+  IL_0036: ldarg.0 
+  IL_0037: callvirt OutputControllerBase::get_Outputs
+  IL_003C: newobj Output::.ctor
+  IL_0041: dup 
+  IL_0042: ldstr "{0}.{1:00}"
+  IL_0047: call SoundBank::get_Names
+  IL_004C: ldloc.0 
+  IL_004D: ldfld <>c__DisplayClass70_0::i
+  IL_0052: callvirt List`1::get_Item
+  IL_0057: ldloc.0 
+  IL_0058: ldfld <>c__DisplayClass70_0::i
+  IL_005D: box System.Int32
+  IL_0062: call tok 0A000009
+  IL_0067: callvirt NamedItemBase::set_Name
+  IL_006C: nop 
+  IL_006D: dup 
+  IL_006E: ldloc.0 
+  IL_006F: ldfld <>c__DisplayClass70_0::i
+  IL_0074: callvirt Output::set_Number
+  IL_0079: nop 
+  IL_007A: dup 
+  IL_007B: ldc.i4.0 
+  IL_007C: callvirt Output::set_Value
+  IL_0081: nop 
+  IL_0082: callvirt ExtList`1::Add
+  IL_0087: nop 
+  IL_0088: ldarg.0 
+  IL_0089: ldfld SSFImpactController::Contactors
+  IL_008E: newobj SSFnoid::.ctor
+  IL_0093: dup 
+  IL_0094: ldloc.0 
+  IL_0095: ldfld <>c__DisplayClass70_0::i
+  IL_009A: stfld SSFnoid::Number
+  IL_009F: dup 
+  IL_00A0: ldc.i4.0 
+  IL_00A1: stfld SSFnoid::Value
+  IL_00A6: callvirt List`1::Add
+  IL_00AB: nop 
+  IL_00AC: ldarg.0 
+  IL_00AD: ldfld SSFImpactController::myNames
+  IL_00B2: call SoundBank::get_Names
+  IL_00B7: ldloc.0 
+  IL_00B8: ldfld <>c__DisplayClass70_0::i
+  IL_00BD: callvirt List`1::get_Item
+  IL_00C2: callvirt List`1::Add
+  IL_00C7: nop 
+  IL_00C8: ldstr "Added: "
+  IL_00CD: ldarg.0 
+  IL_00CE: callvirt OutputControllerBase::get_Outputs
+  IL_00D3: call Enumerable::Last
+  IL_00D8: callvirt INamedItem::get_Name
+  IL_00DD: ldstr " to internal list..."
+  IL_00E2: call String::Concat
+  IL_00E7: call Log::Write
+  IL_00EC: nop 
+  IL_00ED: nop 
+  IL_00EE: nop 
+  IL_00EF: ldloc.0 
+  IL_00F0: ldfld <>c__DisplayClass70_0::i
+  IL_00F5: stloc.2 
+  IL_00F6: ldloc.0 
+  IL_00F7: ldloc.2 
+  IL_00F8: ldc.i4.1 
+  IL_00F9: add 
+  IL_00FA: stfld <>c__DisplayClass70_0::i
+  IL_00FF: ldloc.0 
+  IL_0100: ldfld <>c__DisplayClass70_0::i
+  IL_0105: call SoundBank::get_Names
+  IL_010A: callvirt List`1::get_Count
+  IL_010F: ldc.i4.1 
+  IL_0110: sub 
+  IL_0111: cgt 
+  IL_0113: ldc.i4.0 
+  IL_0114: ceq 
+  IL_0116: stloc.3 
+  IL_0117: ldloc.3 
+  IL_0118: brtrue IL_0013
+  IL_011D: ret 
+===== SSFImpactController::.ctor
+  IL_0000: ldarg.0 
+  IL_0001: ldstr "Rear"
+  IL_0006: stfld SSFImpactController::_FrontExciters
+  IL_000B: ldarg.0 
+  IL_000C: ldstr "RearCenter"
+  IL_0011: stfld SSFImpactController::_RearExciters
+  IL_0016: ldarg.0 
+  IL_0017: ldstr "RearCenter"
+  IL_001C: stfld SSFImpactController::_Shaker1
+  IL_0021: ldarg.0 
+  IL_0022: ldstr "Rear"
+  IL_0027: stfld SSFImpactController::_Shaker2
+  IL_002C: ldarg.0 
+  IL_002D: ldc.i4.0 
+  IL_002E: stfld SSFImpactController::_LowImpactMode
+  IL_0033: ldarg.0 
+  IL_0034: ldc.i4.m1 
+  IL_0035: stfld SSFImpactController::_DeviceNumber
+  IL_003A: ldarg.0 
+  IL_003B: ldc.r4 1
+  IL_0040: stfld SSFImpactController::_ImpactAmount
+  IL_0045: ldarg.0 
+  IL_0046: ldc.r4 1
+  IL_004B: stfld SSFImpactController::_ShakeAmount
+  IL_0050: ldarg.0 
+  IL_0051: ldc.r4 0.65
+  IL_0056: stfld SSFImpactController::_GearLevel
+  IL_005B: ldarg.0 
+  IL_005C: ldc.i4.0 
+  IL_005D: stfld SSFImpactController::_FrontExciterPair
+  IL_0062: ldarg.0 
+  IL_0063: ldc.i4.0 
+  IL_0064: stfld SSFImpactController::_RearExciterPair
+  IL_0069: ldarg.0 
+  IL_006A: ldc.i4.0 
+  IL_006B: stfld SSFImpactController::_ShakerChannel1
+  IL_0070: ldarg.0 
+  IL_0071: ldc.i4.0 
+  IL_0072: stfld SSFImpactController::_ShakerChannel2
+  IL_0077: ldarg.0 
+  IL_0078: ldc.r4 0.25
+  IL_007D: stfld SSFImpactController::_FlipperVolume
+  IL_0082: ldarg.0 
+  IL_0083: ldc.r4 0.75
+  IL_0088: stfld SSFImpactController::_BumperVolume
+  IL_008D: ldarg.0 
+  IL_008E: ldc.r4 1
+  IL_0093: stfld SSFImpactController::_SlingsEtAlVolume
+  IL_0098: ldarg.0 
+  IL_0099: newobj SoundBank::.ctor
+  IL_009E: stfld SSFImpactController::bank
+  IL_00A3: ldarg.0 
+  IL_00A4: newobj List`1::.ctor
+  IL_00A9: stfld SSFImpactController::myNames
+  IL_00AE: ldarg.0 
+  IL_00AF: newobj List`1::.ctor
+  IL_00B4: stfld SSFImpactController::Contactors
+  IL_00B9: ldarg.0 
+  IL_00BA: call Assembly::GetExecutingAssembly
+  IL_00BF: stfld SSFImpactController::assembly
+  IL_00C4: ldarg.0 
+  IL_00C5: call Assembly::GetExecutingAssembly
+  IL_00CA: ldstr "DirectOutput.Cab.Out.SSF.SSF1C"
+  IL_00CF: callvirt Assembly::GetManifestResourceStream
+  IL_00D4: stfld SSFImpactController::SSF
+  IL_00D9: ldarg.0 
+  IL_00DA: newobj MemoryStream::.ctor
+  IL_00DF: stfld SSFImpactController::ssfStream
+  IL_00E4: ldarg.0 
+  IL_00E5: ldc.i4.0 
+  IL_00E6: stfld SSFImpactController::useFaker
+  IL_00EB: ldarg.0 
+  IL_00EC: ldc.i4.0 
+  IL_00ED: stfld SSFImpactController::stream
+  IL_00F2: ldarg.0 
+  IL_00F3: ldc.i4.0 
+  IL_00F4: stfld SSFImpactController::stream1
+  IL_00F9: ldarg.0 
+  IL_00FA: call OutputControllerBase::.ctor
+  IL_00FF: nop 
+  IL_0100: nop 
+  IL_0101: ldarg.0 
+  IL_0102: newobj OutputList::.ctor
+  IL_0107: callvirt OutputControllerBase::set_Outputs
+  IL_010C: nop 
+  IL_010D: ret 
+===== SSFImpactController::.cctor
+  IL_0000: newobj tok 0A000524
+  IL_0005: dup 
+  IL_0006: ldc.i4 16777216
+  IL_000B: ldstr "SpeakerFront"
+  IL_0010: callvirt tok 0A000525
+  IL_0015: nop 
+  IL_0016: dup 
+  IL_0017: ldc.i4 33554432
+  IL_001C: ldstr "SpeakerRear"
+  IL_0021: callvirt tok 0A000525
+  IL_0026: nop 
+  IL_0027: dup 
+  IL_0028: ldc.i4 50331648
+  IL_002D: ldstr "SpeakerCenterLFE"
+  IL_0032: callvirt tok 0A000525
+  IL_0037: nop 
+  IL_0038: dup 
+  IL_0039: ldc.i4 67108864
+  IL_003E: ldstr "SpeakerRearCenter"
+  IL_0043: callvirt tok 0A000525
+  IL_0048: nop 
+  IL_0049: dup 
+  IL_004A: ldc.i4 83886080
+  IL_004F: ldstr "SpeakerPair5"
+  IL_0054: callvirt tok 0A000525
+  IL_0059: nop 
+  IL_005A: dup 
+  IL_005B: ldc.i4 100663296
+  IL_0060: ldstr "SpeakerPair6"
+  IL_0065: callvirt tok 0A000525
+  IL_006A: nop 
+  IL_006B: dup 
+  IL_006C: ldc.i4 117440512
+  IL_0071: ldstr "SpeakerPair7"
+  IL_0076: callvirt tok 0A000525
+  IL_007B: nop 
+  IL_007C: dup 
+  IL_007D: ldc.i4 134217728
+  IL_0082: ldstr "SpeakerPair8"
+  IL_0087: callvirt tok 0A000525
+  IL_008C: nop 
+  IL_008D: dup 
+  IL_008E: ldc.i4 150994944
+  IL_0093: ldstr "SpeakerPair9"
+  IL_0098: callvirt tok 0A000525
+  IL_009D: nop 
+  IL_009E: dup 
+  IL_009F: ldc.i4 167772160
+  IL_00A4: ldstr "SpeakerPair10"
+  IL_00A9: callvirt tok 0A000525
+  IL_00AE: nop 
+  IL_00AF: dup 
+  IL_00B0: ldc.i4 184549376
+  IL_00B5: ldstr "SpeakerPair11"
+  IL_00BA: callvirt tok 0A000525
+  IL_00BF: nop 
+  IL_00C0: dup 
+  IL_00C1: ldc.i4 201326592
+  IL_00C6: ldstr "SpeakerPair12"
+  IL_00CB: callvirt tok 0A000525
+  IL_00D0: nop 
+  IL_00D1: dup 
+  IL_00D2: ldc.i4 218103808
+  IL_00D7: ldstr "SpeakerPair13"
+  IL_00DC: callvirt tok 0A000525
+  IL_00E1: nop 
+  IL_00E2: dup 
+  IL_00E3: ldc.i4 234881024
+  IL_00E8: ldstr "SpeakerPair14"
+  IL_00ED: callvirt tok 0A000525
+  IL_00F2: nop 
+  IL_00F3: dup 
+  IL_00F4: ldc.i4 251658240
+  IL_00F9: ldstr "SpeakerPair15"
+  IL_00FE: callvirt tok 0A000525
+  IL_0103: nop 
+  IL_0104: dup 
+  IL_0105: ldc.i4 268435456
+  IL_010A: ldstr "SpeakerLeft"
+  IL_010F: callvirt tok 0A000525
+  IL_0114: nop 
+  IL_0115: dup 
+  IL_0116: ldc.i4 536870912
+  IL_011B: ldstr "SpeakerRight"
+  IL_0120: callvirt tok 0A000525
+  IL_0125: nop 
+  IL_0126: dup 
+  IL_0127: ldc.i4 285212672
+  IL_012C: ldstr "SpeakerFrontLeft"
+  IL_0131: callvirt tok 0A000525
+  IL_0136: nop 
+  IL_0137: dup 
+  IL_0138: ldc.i4 301989888
+  IL_013D: ldstr "SpeakerRearLeft"
+  IL_0142: callvirt tok 0A000525
+  IL_0147: nop 
+  IL_0148: dup 
+  IL_0149: ldc.i4 318767104
+  IL_014E: ldstr "SpeakerCenter"
+  IL_0153: callvirt tok 0A000525
+  IL_0158: nop 
+  IL_0159: dup 
+  IL_015A: ldc.i4 335544320
+  IL_015F: ldstr "SpeakerRearCenterLeft"
+  IL_0164: callvirt tok 0A000525
+  IL_0169: nop 
+  IL_016A: dup 
+  IL_016B: ldc.i4 553648128
+  IL_0170: ldstr "SpeakerFrontRight"
+  IL_0175: callvirt tok 0A000525
+  IL_017A: nop 
+  IL_017B: dup 
+  IL_017C: ldc.i4 570425344
+  IL_0181: ldstr "SpeakerRearRight"
+  IL_0186: callvirt tok 0A000525
+  IL_018B: nop 
+  IL_018C: dup 
+  IL_018D: ldc.i4 587202560
+  IL_0192: ldstr "SpeakerLFE"
+  IL_0197: callvirt tok 0A000525
+  IL_019C: nop 
+  IL_019D: dup 
+  IL_019E: ldc.i4 603979776
+  IL_01A3: ldstr "SpeakerRearCenterRight"
+  IL_01A8: callvirt tok 0A000525
+  IL_01AD: nop 
+  IL_01AE: stsfld SSFImpactController::SpeakerNames
+  IL_01B3: ret 

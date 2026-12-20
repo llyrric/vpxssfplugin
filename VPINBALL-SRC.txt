@@ -1,0 +1,2 @@
+vpinball-src is a separate checkout of github.com/vpinball/vpinball (not tracked here).
+Commit used: 01908a0fbcfed59c40bb37f69bade2c36c857fe0 2026-12-12

@@ -1,0 +1,188 @@
+﻿===== SSFGear::set_Shaker1
+  IL_0000: nop 
+  IL_0001: ldstr "Shaker1 set to:"
+  IL_0006: ldarg.1 
+  IL_0007: call String::Concat
+  IL_000C: call Log::Write
+  IL_0011: nop 
+  IL_0012: ldarg.1 
+  IL_0013: ldstr "None"
+  IL_0018: call String::op_Inequality
+  IL_001D: stloc.0 
+  IL_001E: ldloc.0 
+  IL_001F: brfalse.s IL_0048
+  IL_0021: nop 
+  IL_0022: ldarg.0 
+  IL_0023: ldtoken tok 010000EC
+  IL_0028: call Type::GetTypeFromHandle
+  IL_002D: ldstr "Speaker"
+  IL_0032: ldarg.1 
+  IL_0033: call String::Concat
+  IL_0038: call Enum::Parse
+  IL_003D: unbox.any tok 010000EC
+  IL_0042: stfld SSFGear::_ShakerChannel1
+  IL_0047: nop 
+  IL_0048: ldarg.0 
+  IL_0049: ldarg.1 
+  IL_004A: stfld SSFGear::_BassShaker1
+  IL_004F: ret 
+===== SSFGear::set_GearLevel
+  IL_0000: nop 
+  IL_0001: ldarg.0 
+  IL_0002: ldarg.1 
+  IL_0003: stfld SSFGear::_GearVolume
+  IL_0008: ret 
+===== SSFGear::GearSet
+  IL_0000: nop 
+  IL_0001: ldarg.1 
+  IL_0002: ldc.i4.0 
+  IL_0003: ble.s IL_000D
+  IL_0005: ldarg.0 
+  IL_0006: ldfld SSFnoid::fired
+  IL_000B: br.s IL_000E
+  IL_000D: ldc.i4.0 
+  IL_000E: stloc.0 
+  IL_000F: ldloc.0 
+  IL_0010: brfalse.s IL_0018
+  IL_0012: nop 
+  IL_0013: br IL_0137
+  IL_0018: ldarg.1 
+  IL_0019: ldc.i4.0 
+  IL_001A: ble.s IL_0027
+  IL_001C: ldarg.0 
+  IL_001D: ldfld SSFnoid::fired
+  IL_0022: ldc.i4.0 
+  IL_0023: ceq 
+  IL_0025: br.s IL_0028
+  IL_0027: ldc.i4.0 
+  IL_0028: stloc.1 
+  IL_0029: ldloc.1 
+  IL_002A: brfalse IL_0122
+  IL_002F: nop 
+  IL_0030: ldarg.0 
+  IL_0031: ldfld SSFGear::running
+  IL_0036: ldc.i4.0 
+  IL_0037: ceq 
+  IL_0039: stloc.2 
+  IL_003A: ldloc.2 
+  IL_003B: brfalse IL_010B
+  IL_0040: nop 
+  IL_0041: ldarg.0 
+  IL_0042: ldfld SSFGear::runstream
+  IL_0047: callvirt Stream::get_Length
+  IL_004C: ldc.i4.0 
+  IL_004D: conv.i8 
+  IL_004E: ceq 
+  IL_0050: stloc.3 
+  IL_0051: ldloc.3 
+  IL_0052: brfalse.s IL_0068
+  IL_0054: nop 
+  IL_0055: ldarg.0 
+  IL_0056: ldfld SSFGear::OG
+  IL_005B: ldarg.0 
+  IL_005C: ldfld SSFGear::runstream
+  IL_0061: callvirt Stream::CopyTo
+  IL_0066: nop 
+  IL_0067: nop 
+  IL_0068: ldarg.0 
+  IL_0069: ldfld SSFGear::_BassShaker1
+  IL_006E: ldstr "None"
+  IL_0073: call String::op_Inequality
+  IL_0078: stloc.s 4
+  IL_007A: ldloc.s 4
+  IL_007C: brfalse IL_010A
+  IL_0081: nop 
+  IL_0082: ldarg.0 
+  IL_0083: ldarg.0 
+  IL_0084: ldfld SSFGear::runstream
+  IL_0089: callvirt MemoryStream::ToArray
+  IL_008E: ldc.i4.0 
+  IL_008F: conv.i8 
+  IL_0090: ldarg.0 
+  IL_0091: ldfld SSFGear::runstream
+  IL_0096: callvirt Stream::get_Length
+  IL_009B: ldarg.0 
+  IL_009C: ldfld SSFGear::_ShakerChannel1
+  IL_00A1: call tok 0A000518
+  IL_00A6: stfld SSFGear::running
+  IL_00AB: ldarg.0 
+  IL_00AC: ldfld SSFGear::running
+  IL_00B1: ldc.i4.4 
+  IL_00B2: call tok 0A000526
+  IL_00B7: pop 
+  IL_00B8: ldarg.0 
+  IL_00B9: ldfld SSFGear::running
+  IL_00BE: ldc.i4.2 
+  IL_00BF: ldc.r8 1
+  IL_00C8: ldarg.0 
+  IL_00C9: ldfld SSFGear::_GearVolume
+  IL_00CE: conv.r8 
+  IL_00CF: mul 
+  IL_00D0: call tok 0A000527
+  IL_00D5: pop 
+  IL_00D6: ldarg.0 
+  IL_00D7: ldfld SSFGear::running
+  IL_00DC: brtrue.s IL_00E9
+  IL_00DE: call tok 0A000519
+  IL_00E3: ldc.i4.s 42
+  IL_00E5: ceq 
+  IL_00E7: br.s IL_00EA
+  IL_00E9: ldc.i4.0 
+  IL_00EA: stloc.s 5
+  IL_00EC: ldloc.s 5
+  IL_00EE: brfalse.s IL_0109
+  IL_00F0: nop 
+  IL_00F1: ldstr "Unable to assign Shaker1 stream to speakers: "
+  IL_00F6: ldarg.0 
+  IL_00F7: ldfld SSFGear::_BassShaker1
+  IL_00FC: call String::Concat
+  IL_0101: call Log::Write
+  IL_0106: nop 
+  IL_0107: br.s IL_0137
+  IL_0109: nop 
+  IL_010A: nop 
+  IL_010B: ldarg.0 
+  IL_010C: ldfld SSFGear::running
+  IL_0111: ldc.i4.0 
+  IL_0112: call tok 0A00051E
+  IL_0117: pop 
+  IL_0118: ldarg.0 
+  IL_0119: ldc.i4.1 
+  IL_011A: stfld SSFnoid::fired
+  IL_011F: nop 
+  IL_0120: br.s IL_0137
+  IL_0122: nop 
+  IL_0123: ldarg.0 
+  IL_0124: ldfld SSFGear::running
+  IL_0129: call tok 0A000528
+  IL_012E: pop 
+  IL_012F: ldarg.0 
+  IL_0130: ldc.i4.0 
+  IL_0131: stfld SSFnoid::fired
+  IL_0136: nop 
+  IL_0137: ret 
+===== SSFGear::.ctor
+  IL_0000: ldarg.0 
+  IL_0001: call Assembly::GetExecutingAssembly
+  IL_0006: ldstr "DirectOutput.Cab.Out.SSF.OG"
+  IL_000B: callvirt Assembly::GetManifestResourceStream
+  IL_0010: stfld SSFGear::OG
+  IL_0015: ldarg.0 
+  IL_0016: newobj MemoryStream::.ctor
+  IL_001B: stfld SSFGear::runstream
+  IL_0020: ldarg.0 
+  IL_0021: ldc.i4.0 
+  IL_0022: stfld SSFGear::running
+  IL_0027: ldarg.0 
+  IL_0028: ldc.r4 1
+  IL_002D: stfld SSFGear::_GearVolume
+  IL_0032: ldarg.0 
+  IL_0033: ldc.i4.0 
+  IL_0034: stfld SSFGear::_ShakerChannel1
+  IL_0039: ldarg.0 
+  IL_003A: ldstr "RearCenter"
+  IL_003F: stfld SSFGear::_BassShaker1
+  IL_0044: ldarg.0 
+  IL_0045: call SSFnoid::.ctor
+  IL_004A: nop 
+  IL_004B: ret 

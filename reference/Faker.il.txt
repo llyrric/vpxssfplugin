@@ -1,0 +1,368 @@
+﻿===== Faker::set_Shaker1
+  IL_0000: nop 
+  IL_0001: ldstr "Shaker1 set to:"
+  IL_0006: ldarg.1 
+  IL_0007: call String::Concat
+  IL_000C: call Log::Write
+  IL_0011: nop 
+  IL_0012: ldarg.1 
+  IL_0013: ldstr "None"
+  IL_0018: call String::op_Inequality
+  IL_001D: stloc.0 
+  IL_001E: ldloc.0 
+  IL_001F: brfalse.s IL_0048
+  IL_0021: nop 
+  IL_0022: ldarg.0 
+  IL_0023: ldtoken tok 010000EC
+  IL_0028: call Type::GetTypeFromHandle
+  IL_002D: ldstr "Speaker"
+  IL_0032: ldarg.1 
+  IL_0033: call String::Concat
+  IL_0038: call Enum::Parse
+  IL_003D: unbox.any tok 010000EC
+  IL_0042: stfld Faker::_ShakerChannel1
+  IL_0047: nop 
+  IL_0048: ldarg.0 
+  IL_0049: ldarg.1 
+  IL_004A: stfld Faker::_BassShaker1
+  IL_004F: ret 
+===== Faker::set_Shaker2
+  IL_0000: nop 
+  IL_0001: ldstr "Shaker2 set to:"
+  IL_0006: ldarg.1 
+  IL_0007: call String::Concat
+  IL_000C: call Log::Write
+  IL_0011: nop 
+  IL_0012: ldarg.1 
+  IL_0013: ldstr "None"
+  IL_0018: call String::op_Inequality
+  IL_001D: stloc.0 
+  IL_001E: ldloc.0 
+  IL_001F: brfalse.s IL_0048
+  IL_0021: nop 
+  IL_0022: ldarg.0 
+  IL_0023: ldtoken tok 010000EC
+  IL_0028: call Type::GetTypeFromHandle
+  IL_002D: ldstr "Speaker"
+  IL_0032: ldarg.1 
+  IL_0033: call String::Concat
+  IL_0038: call Enum::Parse
+  IL_003D: unbox.any tok 010000EC
+  IL_0042: stfld Faker::_ShakerChannel2
+  IL_0047: nop 
+  IL_0048: ldarg.0 
+  IL_0049: ldarg.1 
+  IL_004A: stfld Faker::_BassShaker2
+  IL_004F: ret 
+===== Faker::set_ImpactEffect
+  IL_0000: nop 
+  IL_0001: ldarg.0 
+  IL_0002: ldarg.1 
+  IL_0003: stfld Faker::_impactMod
+  IL_0008: ret 
+===== Faker::TurnOn
+  IL_0000: nop 
+  IL_0001: ldarg.0 
+  IL_0002: ldfld Faker::isShaking
+  IL_0007: stloc.0 
+  IL_0008: ldloc.0 
+  IL_0009: brfalse.s IL_000E
+  IL_000B: nop 
+  IL_000C: br.s IL_0044
+  IL_000E: ldarg.0 
+  IL_000F: ldfld Faker::PE
+  IL_0014: ldarg.0 
+  IL_0015: ldfld Faker::runstream
+  IL_001A: callvirt Stream::CopyTo
+  IL_001F: nop 
+  IL_0020: ldarg.0 
+  IL_0021: ldfld Faker::PE1
+  IL_0026: ldarg.0 
+  IL_0027: ldfld Faker::runstream2
+  IL_002C: callvirt Stream::CopyTo
+  IL_0031: nop 
+  IL_0032: ldstr "Shaker::ON"
+  IL_0037: call Log::Write
+  IL_003C: nop 
+  IL_003D: ldarg.0 
+  IL_003E: ldc.i4.1 
+  IL_003F: stfld Faker::isShaking
+  IL_0044: ret 
+===== Faker::TurnOff
+  IL_0000: nop 
+  IL_0001: ldarg.0 
+  IL_0002: ldfld Faker::isShaking
+  IL_0007: brfalse.s IL_0014
+  IL_0009: ldarg.0 
+  IL_000A: ldfld Faker::currentValue
+  IL_000F: ldc.i4.0 
+  IL_0010: ceq 
+  IL_0012: br.s IL_0015
+  IL_0014: ldc.i4.0 
+  IL_0015: stloc.0 
+  IL_0016: ldloc.0 
+  IL_0017: brfalse.s IL_0045
+  IL_0019: nop 
+  IL_001A: ldarg.0 
+  IL_001B: ldfld Faker::running
+  IL_0020: call tok 0A000528
+  IL_0025: pop 
+  IL_0026: ldarg.0 
+  IL_0027: ldfld Faker::running2
+  IL_002C: call tok 0A000528
+  IL_0031: pop 
+  IL_0032: ldarg.0 
+  IL_0033: ldc.i4.0 
+  IL_0034: stfld Faker::isShaking
+  IL_0039: ldstr "Shaker::OFF"
+  IL_003E: call Log::Write
+  IL_0043: nop 
+  IL_0044: nop 
+  IL_0045: ret 
+===== Faker::SetSpeed
+  IL_0000: nop 
+  IL_0001: ldarg.1 
+  IL_0002: ldc.i4.0 
+  IL_0003: ceq 
+  IL_0005: stloc.1 
+  IL_0006: ldloc.1 
+  IL_0007: brfalse.s IL_001D
+  IL_0009: nop 
+  IL_000A: ldarg.0 
+  IL_000B: ldc.i4.0 
+  IL_000C: stfld Faker::currentValue
+  IL_0011: ldarg.0 
+  IL_0012: call Faker::TurnOff
+  IL_0017: nop 
+  IL_0018: br IL_0219
+  IL_001D: ldarg.1 
+  IL_001E: ldarg.0 
+  IL_001F: ldfld Faker::currentValue
+  IL_0024: ceq 
+  IL_0026: stloc.2 
+  IL_0027: ldloc.2 
+  IL_0028: brfalse.s IL_0030
+  IL_002A: nop 
+  IL_002B: br IL_0219
+  IL_0030: ldarg.0 
+  IL_0031: ldfld Faker::isShaking
+  IL_0036: ldc.i4.0 
+  IL_0037: ceq 
+  IL_0039: stloc.3 
+  IL_003A: ldloc.3 
+  IL_003B: brfalse.s IL_004D
+  IL_003D: nop 
+  IL_003E: ldarg.0 
+  IL_003F: call Faker::TurnOn
+  IL_0044: nop 
+  IL_0045: ldarg.0 
+  IL_0046: ldarg.1 
+  IL_0047: stfld Faker::currentValue
+  IL_004C: nop 
+  IL_004D: ldarg.0 
+  IL_004E: ldfld Faker::running
+  IL_0053: ldc.i4.0 
+  IL_0054: ceq 
+  IL_0056: stloc.s 4
+  IL_0058: ldloc.s 4
+  IL_005A: brfalse IL_01AF
+  IL_005F: nop 
+  IL_0060: ldarg.0 
+  IL_0061: ldfld Faker::_BassShaker1
+  IL_0066: ldstr "None"
+  IL_006B: call String::op_Inequality
+  IL_0070: stloc.s 5
+  IL_0072: ldloc.s 5
+  IL_0074: brfalse IL_00FA
+  IL_0079: nop 
+  IL_007A: ldarg.0 
+  IL_007B: ldarg.0 
+  IL_007C: ldfld Faker::runstream
+  IL_0081: callvirt MemoryStream::ToArray
+  IL_0086: ldc.i4.0 
+  IL_0087: conv.i8 
+  IL_0088: ldarg.0 
+  IL_0089: ldfld Faker::runstream
+  IL_008E: callvirt Stream::get_Length
+  IL_0093: ldarg.0 
+  IL_0094: ldfld Faker::_ShakerChannel1
+  IL_0099: call tok 0A000518
+  IL_009E: stfld Faker::running
+  IL_00A3: ldstr "BassShaker set to speaker:"
+  IL_00A8: ldsfld SSFImpactController::SpeakerNames
+  IL_00AD: ldarg.0 
+  IL_00AE: ldfld Faker::_ShakerChannel1
+  IL_00B3: callvirt tok 0A000529
+  IL_00B8: call String::Concat
+  IL_00BD: call Log::Write
+  IL_00C2: nop 
+  IL_00C3: ldarg.0 
+  IL_00C4: ldfld Faker::running
+  IL_00C9: brtrue.s IL_00D6
+  IL_00CB: call tok 0A000519
+  IL_00D0: ldc.i4.s 42
+  IL_00D2: ceq 
+  IL_00D4: br.s IL_00D7
+  IL_00D6: ldc.i4.0 
+  IL_00D7: stloc.s 6
+  IL_00D9: ldloc.s 6
+  IL_00DB: brfalse.s IL_00F9
+  IL_00DD: nop 
+  IL_00DE: ldstr "Unable to assign Shaker1 stream to speakers: "
+  IL_00E3: ldarg.0 
+  IL_00E4: ldfld Faker::_BassShaker1
+  IL_00E9: call String::Concat
+  IL_00EE: call Log::Write
+  IL_00F3: nop 
+  IL_00F4: br IL_0219
+  IL_00F9: nop 
+  IL_00FA: ldarg.0 
+  IL_00FB: ldfld Faker::_BassShaker2
+  IL_0100: ldstr "None"
+  IL_0105: call String::op_Inequality
+  IL_010A: stloc.s 7
+  IL_010C: ldloc.s 7
+  IL_010E: brfalse IL_0194
+  IL_0113: nop 
+  IL_0114: ldarg.0 
+  IL_0115: ldarg.0 
+  IL_0116: ldfld Faker::runstream2
+  IL_011B: callvirt MemoryStream::ToArray
+  IL_0120: ldc.i4.0 
+  IL_0121: conv.i8 
+  IL_0122: ldarg.0 
+  IL_0123: ldfld Faker::runstream
+  IL_0128: callvirt Stream::get_Length
+  IL_012D: ldarg.0 
+  IL_012E: ldfld Faker::_ShakerChannel2
+  IL_0133: call tok 0A000518
+  IL_0138: stfld Faker::running2
+  IL_013D: ldstr "Additional BassShaker set to speaker:"
+  IL_0142: ldsfld SSFImpactController::SpeakerNames
+  IL_0147: ldarg.0 
+  IL_0148: ldfld Faker::_ShakerChannel2
+  IL_014D: callvirt tok 0A000529
+  IL_0152: call String::Concat
+  IL_0157: call Log::Write
+  IL_015C: nop 
+  IL_015D: ldarg.0 
+  IL_015E: ldfld Faker::running2
+  IL_0163: brtrue.s IL_0170
+  IL_0165: call tok 0A000519
+  IL_016A: ldc.i4.s 42
+  IL_016C: ceq 
+  IL_016E: br.s IL_0171
+  IL_0170: ldc.i4.0 
+  IL_0171: stloc.s 8
+  IL_0173: ldloc.s 8
+  IL_0175: brfalse.s IL_0193
+  IL_0177: nop 
+  IL_0178: ldstr "Unable to assign Shaker2 stream to speakers: "
+  IL_017D: ldarg.0 
+  IL_017E: ldfld Faker::_BassShaker2
+  IL_0183: call String::Concat
+  IL_0188: call Log::Write
+  IL_018D: nop 
+  IL_018E: br IL_0219
+  IL_0193: nop 
+  IL_0194: ldarg.0 
+  IL_0195: ldfld Faker::running
+  IL_019A: ldc.i4.4 
+  IL_019B: call tok 0A000526
+  IL_01A0: pop 
+  IL_01A1: ldarg.0 
+  IL_01A2: ldfld Faker::running2
+  IL_01A7: ldc.i4.4 
+  IL_01A8: call tok 0A000526
+  IL_01AD: pop 
+  IL_01AE: nop 
+  IL_01AF: ldarg.1 
+  IL_01B0: conv.r4 
+  IL_01B1: stloc.0 
+  IL_01B2: ldstr "FloatedSpeed::"
+  IL_01B7: ldloca.s 0
+  IL_01B9: call Single::ToString
+  IL_01BE: call String::Concat
+  IL_01C3: call Log::Write
+  IL_01C8: nop 
+  IL_01C9: ldarg.0 
+  IL_01CA: ldfld Faker::running
+  IL_01CF: ldc.i4.2 
+  IL_01D0: ldloc.0 
+  IL_01D1: ldc.r4 255
+  IL_01D6: div 
+  IL_01D7: ldarg.0 
+  IL_01D8: ldfld Faker::_impactMod
+  IL_01DD: mul 
+  IL_01DE: call tok 0A00051D
+  IL_01E3: pop 
+  IL_01E4: ldarg.0 
+  IL_01E5: ldfld Faker::running2
+  IL_01EA: ldc.i4.2 
+  IL_01EB: ldloc.0 
+  IL_01EC: ldc.r4 255
+  IL_01F1: div 
+  IL_01F2: ldarg.0 
+  IL_01F3: ldfld Faker::_impactMod
+  IL_01F8: mul 
+  IL_01F9: call tok 0A00051D
+  IL_01FE: pop 
+  IL_01FF: ldarg.0 
+  IL_0200: ldfld Faker::running
+  IL_0205: ldc.i4.0 
+  IL_0206: call tok 0A00051E
+  IL_020B: pop 
+  IL_020C: ldarg.0 
+  IL_020D: ldfld Faker::running2
+  IL_0212: ldc.i4.0 
+  IL_0213: call tok 0A00051E
+  IL_0218: pop 
+  IL_0219: ret 
+===== Faker::.cctor
+  IL_0000: nop 
+  IL_0001: ldstr "Using SSFImpactor Shaking"
+  IL_0006: call Log::Write
+  IL_000B: nop 
+  IL_000C: ret 
+===== Faker::.ctor
+  IL_0000: ldarg.0 
+  IL_0001: ldc.i4.0 
+  IL_0002: stfld Faker::isShaking
+  IL_0007: ldarg.0 
+  IL_0008: ldc.i4.0 
+  IL_0009: stfld Faker::currentValue
+  IL_000E: ldarg.0 
+  IL_000F: ldc.i4.0 
+  IL_0010: stfld Faker::_ShakerChannel1
+  IL_0015: ldarg.0 
+  IL_0016: ldc.i4.0 
+  IL_0017: stfld Faker::_ShakerChannel2
+  IL_001C: ldarg.0 
+  IL_001D: ldc.r4 1
+  IL_0022: stfld Faker::_impactMod
+  IL_0027: ldarg.0 
+  IL_0028: ldstr "RearCenter"
+  IL_002D: stfld Faker::_BassShaker1
+  IL_0032: ldarg.0 
+  IL_0033: ldstr "Rear"
+  IL_0038: stfld Faker::_BassShaker2
+  IL_003D: ldarg.0 
+  IL_003E: call Assembly::GetExecutingAssembly
+  IL_0043: ldstr "DirectOutput.Cab.Out.SSF.7hzOD"
+  IL_0048: callvirt Assembly::GetManifestResourceStream
+  IL_004D: stfld Faker::PE
+  IL_0052: ldarg.0 
+  IL_0053: call Assembly::GetExecutingAssembly
+  IL_0058: ldstr "DirectOutput.Cab.Out.SSF.7hzOD"
+  IL_005D: callvirt Assembly::GetManifestResourceStream
+  IL_0062: stfld Faker::PE1
+  IL_0067: ldarg.0 
+  IL_0068: newobj MemoryStream::.ctor
+  IL_006D: stfld Faker::runstream
+  IL_0072: ldarg.0 
+  IL_0073: newobj MemoryStream::.ctor
+  IL_0078: stfld Faker::runstream2
+  IL_007D: ldarg.0 
+  IL_007E: call Object::.ctor
+  IL_0083: nop 
+  IL_0084: ret 
