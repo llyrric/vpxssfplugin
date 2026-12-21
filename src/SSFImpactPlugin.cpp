@@ -590,7 +590,7 @@ static void VolumeGameStart(const std::string& tableName)
       return;
    LoadVolumes();
    OpenEndpoint();
-   volKey = "VP." + tableName;
+   volKey = tableName.empty() ? "System"s : "VP." + tableName; // no table: the VPX front end
    const VolLevels& lv = Row(volKey);
    ApplyLevels();
    volActive = true;
