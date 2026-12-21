@@ -122,7 +122,8 @@ MSGPI_FLOAT_SETTING(bgGainProp, "BackglassGain", "Backglass gain (dB)", "Backgla
 MSGPI_FLOAT_SETTING(rearGainProp, "RearGain", "Rear exciters gain (dB)", "Rear exciters, saved per table (Equalizer APO preamp)", true, -10.f, 10.f, 1.f, -4.f, GetRearGain, SetRearGain);
 MSGPI_FLOAT_SETTING(frontGainProp, "FrontGain", "Front exciters gain (dB)", "Front exciters, saved per table (Equalizer APO preamp)", true, -10.f, 10.f, 1.f, -4.f, GetFrontGain, SetFrontGain);
 MSGPI_BOOL_SETTING(nightModeProp, "NightMode", "Night mode", "Uses the night volume and turns the exciters off, for every table until turned off", true, false, GetNightMode, SetNightMode);
-static MsgSettingDef* const volumeProps[] = { &tableVolProp, &globalVolProp, &bgGainProp, &rearGainProp, &frontGainProp, &nightModeProp };
+MSGPI_BOOL_VAL_SETTING(overlayProp, "VolumeOverlay", "Volume overlay", "Show the level on the playfield when a volume key is pressed", true, true);
+static MsgSettingDef* const volumeProps[] = { &tableVolProp, &globalVolProp, &bgGainProp, &rearGainProp, &frontGainProp, &nightModeProp, &overlayProp };
 
 static MsgSettingDef* const allProps[] = { &masterProp, &flipperProp, &slingProp, &bumperProp, &knockerProp, &shakerProp, &gearProp,
    &balanceProp, &subProp, &shakerFreqProp, &shakerPulseProp, &shakerLengthProp, &thumpLengthProp, &lowCutProp, &flipperButtonsProp, &logEventsProp };
@@ -157,6 +158,11 @@ static std::vector<std::string> Split(const std::string& s, char sep)
    return out;
 }
 
+static int ParseIntOr(const std::string& s, int def)
+{
+   try { return std::stoi(Trim(s)); } catch (...) { return def; }
+}
+
 static std::filesystem::path PluginFolder()
 {
    HMODULE hm = nullptr;
@@ -188,6 +194,8 @@ struct Settings
    std::string pinVolFolder = "E:\\pinvolssf";           // PinVolSSF folder, imported once when the volume file does not exist yet
    std::string apoFile;                                  // Equalizer APO include file, empty = PinVolSSF.txt in the APO config folder
    std::vector<std::string> backglassChannels { "L", "R" };
+   std::map<std::string, std::string> keys;              // hotkey name (lower case) -> key, as written in [Keys]
+   int gainLimit = 10;                                   // hotkeys keep the gains within +/- this many dB
 };
 
 static Settings settings;
@@ -270,6 +278,11 @@ static void LoadSettings()
          try { s.columns[std::stoi(key)] = ParsePort(val); } catch (...) { }
          continue;
       }
+      if (section == "keys")
+      {
+         s.keys[key] = val;
+         continue;
+      }
       if (key == "device") s.device = val;
       else if (key == "frontchannels") s.frontChannels = ParseChannelList(val);
       else if (key == "rearchannels") s.rearChannels = ParseChannelList(val);
@@ -280,6 +293,7 @@ static void LoadSettings()
       else if (key == "pinvolfolder") s.pinVolFolder = val;
       else if (key == "apofile") s.apoFile = val;
       else if (key == "backglasschannels") s.backglassChannels = ParseChannelList(val);
+      else if (key == "gainlimit") s.gainLimit = std::clamp(ParseIntOr(val, 10), 1, 30);
    }
    settings = s;
    LOGI("Settings loaded from "s + iniPath.string());
@@ -337,11 +351,6 @@ static bool volActive = false;                // a table is running and its leve
 static IAudioEndpointVolume* endpointVol = nullptr;
 static bool volComInit = false;
 static constexpr int NIGHT_EXCITER_DB = -60;  // exciters off in night mode
-
-static int ParseIntOr(const std::string& s, int def)
-{
-   try { return std::stoi(Trim(s)); } catch (...) { return def; }
-}
 
 // One level row: "<name>\t<table>\t<table2>\t<bg>\t<rear>\t<front>"; the name may hold spaces
 static bool ParseVolRow(const std::string& line, std::string& name, VolLevels& lv)
@@ -584,6 +593,9 @@ static void ApplyLevels()
    ApplyApoGains();
 }
 
+static void StartHotkeys();
+static void StopHotkeys();
+
 static void VolumeGameStart(const std::string& tableName)
 {
    if (!settings.manageVolume)
@@ -594,6 +606,7 @@ static void VolumeGameStart(const std::string& tableName)
    const VolLevels& lv = Row(volKey);
    ApplyLevels();
    volActive = true;
+   StartHotkeys();
    LOGI("Volume '"s + volKey + "': table " + std::to_string(lv.table) + ", global " + std::to_string(EffectiveGlobal()) + (vol.nightMode ? " (night mode)" : "")
       + ", backglass " + std::to_string(lv.bg) + " dB, rear " + std::to_string(lv.rear) + " dB, front " + std::to_string(lv.front) + " dB");
    SaveVolumes();
@@ -603,6 +616,7 @@ static void VolumeGameEnd()
 {
    if (!volActive)
       return;
+   StopHotkeys();
    SyncTableFromWindows();
    volActive = false;
    volKey = "System"; // back to the front end levels
@@ -638,6 +652,222 @@ static void SetNightMode(int v)
    vol.nightMode = v != 0;
    ApplyLevels();
    SaveVolumes();
+}
+
+///////////////////////////////////////////////////////////////////////////////
+// Volume hotkeys and overlay (PinVolSSF keys)
+//
+// The keys are system-wide hotkeys (RegisterHotKey), active while VPX runs a table or its front
+// end, so they also work with the cabinet's volume buttons and are not passed to Windows. They
+// are read from [Keys] in ssfimpact.ini, written like PinVolSSF ("Shift+VolumeUp", "Windows+F10",
+// "None"). Each press shows the new level in a VPX notification on the playfield, unless the
+// "Volume overlay" setting is off.
+
+enum HotkeyId
+{
+   HK_TableUp = 1, HK_TableDown, HK_GlobalUp, HK_GlobalDown, HK_Mute, HK_NightMode,
+   HK_BackglassUp, HK_BackglassDown, HK_RearUp, HK_RearDown, HK_FrontUp, HK_FrontDown, HK_Overlay, HK_Count
+};
+
+struct HotkeyDef { int id; const char* name; const char* def; };
+static const HotkeyDef hotkeyDefs[] = {
+   { HK_TableUp, "TableUp", "VolumeUp" }, { HK_TableDown, "TableDown", "VolumeDown" },
+   { HK_GlobalUp, "GlobalUp", "Windows+F10" }, { HK_GlobalDown, "GlobalDown", "Windows+F9" },
+   { HK_Mute, "Mute", "Windows+F8" }, { HK_NightMode, "NightMode", "Windows+F7" },
+   { HK_BackglassUp, "BackglassUp", "Shift+VolumeUp" }, { HK_BackglassDown, "BackglassDown", "Shift+VolumeDown" },
+   { HK_RearUp, "RearUp", "Ctrl+VolumeUp" }, { HK_RearDown, "RearDown", "Ctrl+VolumeDown" },
+   { HK_FrontUp, "FrontUp", "Alt+VolumeUp" }, { HK_FrontDown, "FrontDown", "Alt+VolumeDown" },
+   { HK_Overlay, "OverlayToggle", "None" },
+};
+
+// "Shift+Ctrl+VolumeUp" -> modifiers + virtual key. False for "None", empty or unknown.
+static bool ParseHotkey(const std::string& text, UINT& mods, UINT& vk)
+{
+   mods = 0; vk = 0;
+   static const std::map<std::string, UINT> names = {
+      { "volumeup", VK_VOLUME_UP }, { "volumedown", VK_VOLUME_DOWN }, { "volumemute", VK_VOLUME_MUTE }, { "mute", VK_VOLUME_MUTE },
+      { "medianext", VK_MEDIA_NEXT_TRACK }, { "mediaprevious", VK_MEDIA_PREV_TRACK }, { "mediaplaypause", VK_MEDIA_PLAY_PAUSE }, { "mediastop", VK_MEDIA_STOP },
+      { "space", VK_SPACE }, { "enter", VK_RETURN }, { "return", VK_RETURN }, { "tab", VK_TAB }, { "escape", VK_ESCAPE }, { "esc", VK_ESCAPE },
+      { "insert", VK_INSERT }, { "delete", VK_DELETE }, { "home", VK_HOME }, { "end", VK_END }, { "pageup", VK_PRIOR }, { "pagedown", VK_NEXT },
+      { "up", VK_UP }, { "down", VK_DOWN }, { "left", VK_LEFT }, { "right", VK_RIGHT }, { "pause", VK_PAUSE }, { "scrolllock", VK_SCROLL },
+      { "add", VK_ADD }, { "subtract", VK_SUBTRACT }, { "multiply", VK_MULTIPLY }, { "divide", VK_DIVIDE }, { "decimal", VK_DECIMAL },
+      { "oemplus", VK_OEM_PLUS }, { "oemminus", VK_OEM_MINUS },
+   };
+   for (const std::string& rawPart : Split(text, '+'))
+   {
+      const std::string p = Lower(Trim(rawPart));
+      if (p.empty() || p == "none") return false;
+      if (p == "shift") mods |= MOD_SHIFT;
+      else if (p == "ctrl" || p == "control") mods |= MOD_CONTROL;
+      else if (p == "alt") mods |= MOD_ALT;
+      else if (p == "windows" || p == "win") mods |= MOD_WIN;
+      else if (vk != 0) return false; // two keys
+      else if (const auto it = names.find(p); it != names.end()) vk = it->second;
+      else if (p.size() == 1 && std::isalnum(static_cast<unsigned char>(p[0]))) vk = static_cast<UINT>(std::toupper(static_cast<unsigned char>(p[0])));
+      else if (p[0] == 'f' && p.size() <= 3 && ParseIntOr(p.substr(1), 0) >= 1 && ParseIntOr(p.substr(1), 0) <= 24) vk = VK_F1 + ParseIntOr(p.substr(1), 0) - 1;
+      else if (p.starts_with("numpad") && p.size() == 7 && std::isdigit(static_cast<unsigned char>(p[6]))) vk = VK_NUMPAD0 + (p[6] - '0');
+      else return false;
+   }
+   return vk != 0;
+}
+
+static std::string Bar(float fraction)
+{
+   const int n = 20, filled = std::clamp(static_cast<int>(std::lround(fraction * n)), 0, n);
+   return "[" + std::string(filled, '|') + std::string(n - filled, '.') + "]";
+}
+
+static unsigned int overlayHandle = 0;
+static uint64_t overlayShownAt = 0;
+static constexpr int OVERLAY_MS = 2000;
+
+static void ShowOverlay(const std::string& text, bool force = false)
+{
+   if ((!overlayProp_Get() && !force) || vpxApi == nullptr)
+      return;
+   const uint64_t now = GetTickCount64();
+   // Update the notification still on screen, so holding a key does not stack popups
+   if (overlayHandle != 0 && now - overlayShownAt < OVERLAY_MS - 100)
+      overlayHandle = vpxApi->UpdateNotification(overlayHandle, text.c_str(), OVERLAY_MS);
+   else
+      overlayHandle = 0;
+   if (overlayHandle == 0)
+      overlayHandle = vpxApi->PushNotification(text.c_str(), OVERLAY_MS);
+   overlayShownAt = now;
+}
+
+static std::string GainText(const char* name, int db)
+{
+   const int limit = settings.gainLimit;
+   return std::string(name) + "  " + (db > 0 ? "+" : "") + std::to_string(db) + " dB  " + Bar((db + limit) / (2.f * limit));
+}
+
+static void Unmute()
+{
+   if (endpointVol)
+      endpointVol->SetMute(FALSE, nullptr);
+}
+
+// Runs on the VPX main thread
+static void MSGPIAPI OnHotkeyMain(void* userData)
+{
+   const int id = static_cast<int>(reinterpret_cast<intptr_t>(userData));
+   if (!volActive)
+      return;
+   VolLevels& lv = Row(volKey);
+   const int limit = settings.gainLimit;
+   auto step = [](int& v, int d, int lo, int hi) { v = std::clamp(v + d, lo, hi); };
+   switch (id)
+   {
+   case HK_TableUp:
+   case HK_TableDown:
+      SyncTableFromWindows();
+      step(lv.table, id == HK_TableUp ? 1 : -1, 0, 100);
+      Unmute();
+      ApplyWindowsVolume();
+      ShowOverlay((volKey == "System" ? "Front end volume  "s : "Table volume  "s) + std::to_string(lv.table) + "%  " + Bar(lv.table / 100.f));
+      break;
+   case HK_GlobalUp:
+   case HK_GlobalDown:
+   {
+      SyncTableFromWindows();
+      int& g = vol.nightMode ? vol.night : vol.global;
+      step(g, id == HK_GlobalUp ? 1 : -1, 0, 100);
+      Unmute();
+      ApplyWindowsVolume();
+      ShowOverlay((vol.nightMode ? "Night volume  "s : "Global volume  "s) + std::to_string(g) + "%  " + Bar(g / 100.f));
+      break;
+   }
+   case HK_Mute:
+   {
+      BOOL muted = FALSE;
+      if (endpointVol && SUCCEEDED(endpointVol->GetMute(&muted)))
+      {
+         endpointVol->SetMute(!muted, nullptr);
+         ShowOverlay(muted ? "Sound on" : "Muted");
+      }
+      return;
+   }
+   case HK_NightMode:
+      SyncTableFromWindows();
+      vol.nightMode = !vol.nightMode;
+      ApplyLevels();
+      ShowOverlay(vol.nightMode ? "Night mode ON  (volume "s + std::to_string(vol.night) + "%, exciters off)" : "Night mode OFF");
+      break;
+   case HK_BackglassUp: case HK_BackglassDown:
+      step(lv.bg, id == HK_BackglassUp ? 1 : -1, -limit, limit);
+      ApplyApoGains();
+      ShowOverlay(GainText("Backglass", lv.bg));
+      break;
+   case HK_RearUp: case HK_RearDown:
+      step(lv.rear, id == HK_RearUp ? 1 : -1, -limit, limit);
+      ApplyApoGains();
+      ShowOverlay(GainText("Rear exciters", lv.rear) + (vol.nightMode ? "  (off: night mode)" : ""));
+      break;
+   case HK_FrontUp: case HK_FrontDown:
+      step(lv.front, id == HK_FrontUp ? 1 : -1, -limit, limit);
+      ApplyApoGains();
+      ShowOverlay(GainText("Front exciters", lv.front) + (vol.nightMode ? "  (off: night mode)" : ""));
+      break;
+   case HK_Overlay:
+      overlayProp_Set(overlayProp_Get() ? 0 : 1);
+      ShowOverlay(overlayProp_Get() ? "Volume overlay ON" : "Volume overlay OFF", true);
+      return;
+   default:
+      return;
+   }
+   SaveVolumes();
+}
+
+static std::thread hotkeyThread;
+
+static void StartHotkeys()
+{
+   std::vector<std::tuple<int, UINT, UINT, std::string>> keys;
+   for (const HotkeyDef& d : hotkeyDefs)
+   {
+      const auto it = settings.keys.find(Lower(d.name));
+      const std::string text = it != settings.keys.end() ? it->second : d.def;
+      UINT mods, vk;
+      if (ParseHotkey(text, mods, vk))
+         keys.emplace_back(d.id, mods, vk, std::string(d.name) + " = " + text);
+      else if (!text.empty() && Lower(text) != "none")
+         LOGW("Hotkey "s + d.name + ": cannot read '" + text + "'");
+   }
+   if (keys.empty())
+      return;
+   hotkeyThread = std::thread([keys]()
+      {
+         MSG msg;
+         PeekMessageW(&msg, nullptr, WM_USER, WM_USER, PM_NOREMOVE); // creates the message queue
+         std::string registered, failed;
+         for (const auto& [id, mods, vk, label] : keys)
+         {
+            if (RegisterHotKey(nullptr, id, mods, vk))
+               registered += (registered.empty() ? "" : ", ") + label;
+            else
+               failed += (failed.empty() ? "" : ", ") + label;
+         }
+         LOGI("Volume hotkeys: "s + (registered.empty() ? "none" : registered));
+         if (!failed.empty())
+            LOGW("Volume hotkeys already taken by another program (is PinVolSSF running?): "s + failed);
+         while (GetMessageW(&msg, nullptr, 0, 0) > 0)
+            if (msg.message == WM_HOTKEY && msgApi)
+               msgApi->RunOnMainThread(endpointId, 0.0, OnHotkeyMain, reinterpret_cast<void*>(static_cast<intptr_t>(msg.wParam)));
+         for (const auto& k : keys)
+            UnregisterHotKey(nullptr, std::get<0>(k));
+      });
+}
+
+static void StopHotkeys()
+{
+   if (!hotkeyThread.joinable())
+      return;
+   const DWORD tid = GetThreadId(hotkeyThread.native_handle());
+   // The thread may not have its message queue yet
+   for (int i = 0; i < 100 && !PostThreadMessageW(tid, WM_QUIT, 0, 0); i++)
+      Sleep(10);
+   hotkeyThread.join();
 }
 
 ///////////////////////////////////////////////////////////////////////////////
@@ -1468,6 +1698,7 @@ MSGPI_EXPORT void MSGPIAPI SSFImpactPluginUnload()
    msgApi->ReleaseMsgID(onActionChangedId);
    eventStream = nullptr;
    VolumeGameEnd();
+   msgApi->FlushPendingCallbacks(endpointId);
    if (audio)
    {
       audio->Stop();
