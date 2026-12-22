@@ -196,3 +196,9 @@ Equalizer APO setup. The triggers are the table's DOF events, looked up by ROM n
 
 `reference/` holds disassembly listings of the old DirectOutput SSF effect, used to match its behavior. It is not needed to
 build or use the plugin.
+
+## License
+
+The plugin code is GPL-3.0-or-later, see [LICENSE](LICENSE). It is built with the plugin SDK of
+[VPX](https://github.com/vpinball/vpinball) (GPL-3.0-or-later). The headers in `third-party/include/pinmame` are BSD-3-Clause.
+The files in `reference/` and `package/sounds/` are not covered by this license.

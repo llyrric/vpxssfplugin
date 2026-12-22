@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 // SSF Impact plugin for Visual Pinball X 10.9
 //
 // Brings back the "SSF Impactor" effect of the legacy DirectOutput Framework, which libDOF
