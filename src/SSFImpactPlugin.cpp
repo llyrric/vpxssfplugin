@@ -840,19 +840,42 @@ static void StartHotkeys()
       {
          MSG msg;
          PeekMessageW(&msg, nullptr, WM_USER, WM_USER, PM_NOREMOVE); // creates the message queue
-         std::string registered, failed;
-         for (const auto& [id, mods, vk, label] : keys)
+         // The keys can still be held by the previous VPX while it closes (front end restarts, SPIKE 2
+         // games started from the front end), so the ones refused are tried again every second for a minute
+         auto pending = keys;
+         int tries = 0;
+         auto registerKeys = [&]()
          {
-            if (RegisterHotKey(nullptr, id, mods, vk))
-               registered += (registered.empty() ? "" : ", ") + label;
-            else
-               failed += (failed.empty() ? "" : ", ") + label;
-         }
-         LOGI("Volume hotkeys: "s + (registered.empty() ? "none" : registered));
-         if (!failed.empty())
-            LOGW("Volume hotkeys already taken by another program (is PinVolSSF running?): "s + failed);
+            std::string registered, failed;
+            std::erase_if(pending, [&](const auto& k)
+               {
+                  const auto& [id, mods, vk, label] = k;
+                  const bool ok = RegisterHotKey(nullptr, id, mods, vk);
+                  std::string& list = ok ? registered : failed;
+                  list += (list.empty() ? "" : ", ") + label;
+                  return ok;
+               });
+            tries++;
+            if (!registered.empty())
+               LOGI("Volume hotkeys: "s + registered);
+            if (!failed.empty() && tries == 1)
+               LOGI("Volume hotkeys in use, trying again for a minute: "s + failed);
+            if (!failed.empty() && tries == 60)
+               LOGW("Volume hotkeys already taken by another program (is PinVolSSF running?): "s + failed);
+         };
+         registerKeys();
+         UINT_PTR timer = pending.empty() ? 0 : SetTimer(nullptr, 0, 1000, nullptr);
          while (GetMessageW(&msg, nullptr, 0, 0) > 0)
-            if (msg.message == WM_HOTKEY && msgApi)
+            if (msg.message == WM_TIMER && timer != 0)
+            {
+               registerKeys();
+               if (pending.empty() || tries >= 60)
+               {
+                  KillTimer(nullptr, timer);
+                  timer = 0;
+               }
+            }
+            else if (msg.message == WM_HOTKEY && msgApi)
                msgApi->RunOnMainThread(endpointId, 0.0, OnHotkeyMain, reinterpret_cast<void*>(static_cast<intptr_t>(msg.wParam)));
          for (const auto& k : keys)
             UnregisterHotKey(nullptr, std::get<0>(k));
