@@ -201,4 +201,7 @@ build or use the plugin.
 
 The plugin code is GPL-3.0-or-later, see [LICENSE](LICENSE). It is built with the plugin SDK of
 [VPX](https://github.com/vpinball/vpinball) (GPL-3.0-or-later). The headers in `third-party/include/pinmame` are BSD-3-Clause.
-The files in `reference/` and `package/sounds/` are not covered by this license.
+
+The sounds in `package/sounds/` and the files in `reference/` come from the SSF Impactor of the
+[DirectOutput Framework](https://github.com/mjrgh/DirectOutput), under the MIT License: see [THIRD-PARTY.txt](THIRD-PARTY.txt).
+Thanks to its authors.
