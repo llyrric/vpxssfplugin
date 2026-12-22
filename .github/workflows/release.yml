@@ -1,0 +1,46 @@
+# Builds the plugin and publishes it as a GitHub release when a version tag (v1.2.3) is pushed
+name: Release
+on:
+  push:
+    tags: ['v*']
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: windows-2022
+    steps:
+      - uses: actions/checkout@v4
+      - name: Get the VPX plugin SDK
+        run: |
+          git clone --filter=blob:none --no-checkout https://github.com/vpinball/vpinball.git vpinball-src
+          git -C vpinball-src sparse-checkout set plugins/plugins
+          git -C vpinball-src checkout 01908a0fbcfed59c40bb37f69bade2c36c857fe0
+          if ($LASTEXITCODE) { exit 1 }
+      - name: Build
+        run: |
+          cmake -S . -B build -G "Visual Studio 17 2022" -A x64
+          if ($LASTEXITCODE) { exit 1 }
+          cmake --build build --config Release
+          if ($LASTEXITCODE) { exit 1 }
+      - name: Package
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $p = "out/ssfimpact"
+          New-Item -ItemType Directory -Force $p | Out-Null
+          Copy-Item build/Release/plugin-ssfimpact64.dll, package/plugin.cfg, package/ssfimpact.ini $p
+          Copy-Item -Recurse package/sounds $p
+          Copy-Item README.md out
+          @(
+            "SSF Impact $env:GITHUB_REF_NAME"
+            "Source code: https://github.com/$env:GITHUB_REPOSITORY/tree/$env:GITHUB_REF_NAME"
+            ""
+            "The plugin contains code of the Visual Pinball X plugin SDK (https://github.com/vpinball/vpinball),"
+            "licensed under the GNU General Public License, version 3 or later: https://www.gnu.org/licenses/gpl-3.0.html"
+          ) | Set-Content out/NOTICE.txt
+          Compress-Archive -Path out/* -DestinationPath SSFImpact.zip
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $notes = "For Visual Pinball X 10.9, Windows 64-bit. Download **SSFImpact.zip** below and follow the install steps in the [README](https://github.com/$env:GITHUB_REPOSITORY#install)."
+          gh release create $env:GITHUB_REF_NAME SSFImpact.zip --title "SSF Impact $env:GITHUB_REF_NAME" --notes $notes --verify-tag

@@ -17,40 +17,18 @@ surround sound feedback). It does two jobs:
   levels. Without it, the thumps and the table volume still work.
 - Your DOF config files from the [DOF Config Tool](https://configtool.vpuniverse.com/), so the plugin knows what each table's
   solenoids do. Without them you only get thumps from the flipper buttons.
-- To build it: [Visual Studio 2022](https://visualstudio.microsoft.com/) with "Desktop development with C++",
-  [CMake](https://cmake.org/) 3.20 or newer, and [Git](https://git-scm.com/).
-
-There is no ready-made download yet: you build the plugin once, then copy it to VPX.
 
 ## Install
 
-### 1. Build
+### 1. Download
 
-The plugin also needs part of the VPX source, which goes in a `vpinball-src` folder. In PowerShell:
-
-```powershell
-git clone https://github.com/llyrric/vpxssfplugin.git
-cd vpxssfplugin
-git clone --filter=blob:none --no-checkout https://github.com/vpinball/vpinball.git vpinball-src
-git -C vpinball-src sparse-checkout set plugins/plugins
-git -C vpinball-src checkout 01908a0fbcfed59c40bb37f69bade2c36c857fe0
-cmake -S . -B build -G "Visual Studio 17 2022" -A x64
-cmake --build build --config Release
-```
-
-The plugin is now `build\Release\plugin-ssfimpact64.dll`.
+Get `SSFImpact.zip` from the [latest release](https://github.com/llyrric/vpxssfplugin/releases/latest). Before you extract it, right-click the zip,
+choose Properties, tick **Unblock** if it is there, and press OK. (Or [build it yourself](#build-it-yourself).)
 
 ### 2. Copy to VPX
 
-Close VPX. Change the first line to your VPX 10.9 folder:
-
-```powershell
-$vpx = "C:\vPinball\VPX 10.9"
-$to = "$vpx\plugins\ssfimpact"
-New-Item -ItemType Directory -Force $to
-Copy-Item build\Release\plugin-ssfimpact64.dll, package\plugin.cfg, package\ssfimpact.ini $to
-Copy-Item -Recurse -Force package\sounds $to
-```
+Close VPX. Extract the zip and copy the `ssfimpact` folder in it to the `plugins` folder of your VPX 10.9 folder (the one with `VPinballX.exe` or `VPinballX_BGFX64.exe`).
+You then have, for example, `C:\vPinball\VPX 10.9\plugins\ssfimpact\plugin.cfg`.
 
 ### 3. Edit `ssfimpact.ini` for your cabinet
 
@@ -176,9 +154,38 @@ Look for `SSFImpact` in `%APPDATA%\VPinballX\10.9\vpinball.log`. Turn on "Log ev
 | Exciter gains change nothing | The `Include: PinVolSSF.txt` line is missing, or Equalizer APO is not on that device |
 | `Volume hotkeys already taken by another program` | PinVolSSF or another program holds them. The plugin tries for a minute, then gives up |
 
+## Build it yourself
+
+You need [Visual Studio 2022](https://visualstudio.microsoft.com/) with "Desktop development with C++",
+[CMake](https://cmake.org/) 3.20 or newer, and [Git](https://git-scm.com/).
+
+The plugin also needs part of the VPX source, which goes in a `vpinball-src` folder. In PowerShell:
+
+```powershell
+git clone https://github.com/llyrric/vpxssfplugin.git
+cd vpxssfplugin
+git clone --filter=blob:none --no-checkout https://github.com/vpinball/vpinball.git vpinball-src
+git -C vpinball-src sparse-checkout set plugins/plugins
+git -C vpinball-src checkout 01908a0fbcfed59c40bb37f69bade2c36c857fe0
+cmake -S . -B build -G "Visual Studio 17 2022" -A x64
+cmake --build build --config Release
+```
+
+The plugin is now `build\Release\plugin-ssfimpact64.dll`.
+
+Then close VPX and copy the files, in the same PowerShell window. Change the first line to your VPX 10.9 folder:
+
+```powershell
+$vpx = "C:\vPinball\VPX 10.9"
+$to = "$vpx\plugins\ssfimpact"
+New-Item -ItemType Directory -Force $to
+Copy-Item build\Release\plugin-ssfimpact64.dll, package\plugin.cfg, package\ssfimpact.ini $to
+Copy-Item -Recurse -Force package\sounds $to
+```
+
 ## Update or remove
 
-- **Update:** close VPX, run `git pull`, build again and copy the new dll over the old one. Keep your `ssfimpact.ini` and `volumes.ini`.
+- **Update:** close VPX, download the latest release (or run `git pull` and build again) and copy the new dll over the old one. Keep your `ssfimpact.ini` and `volumes.ini`.
 - **Turn off:** set `Enable = 0` in `VPinballX.ini`. **Remove:** also delete the `plugins\ssfimpact` folder and the
   `Include: PinVolSSF.txt` line.
 
